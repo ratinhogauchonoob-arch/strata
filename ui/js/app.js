@@ -311,6 +311,14 @@ function renderHome() {
   requestAnimationFrame(() => $("#tile-" + S.sel)?.scrollIntoView({ inline: "center", block: "nearest" }));
 }
 
+// "ru" → "russo" in a Portuguese interface, "Russisch" in German… English name if the system can't say.
+function languageName(code, fallback) {
+  try {
+    const n = new Intl.DisplayNames([i18n.language()], { type: "language" }).of(code);
+    return n && n !== code ? n.charAt(0).toLocaleUpperCase(i18n.language()) + n.slice(1) : fallback;
+  } catch { return fallback; }
+}
+
 function selectTile(i, fromFocus = false) {
   S.sel = i;
   const focusedId = document.activeElement?.id;
@@ -666,8 +674,8 @@ function field(f, target, locked) {
       break;
     case "select": {
       const sel = h("select", { "data-nav": true }, f.options.map((o) => {
-        const [v, label] = Array.isArray(o) ? o : [o, o.replace("x", " × ")];
-        return h("option", { value: String(v), selected: String(v) === String(val) }, label);
+        const [v, label, code] = Array.isArray(o) ? o : [o, o.replace("x", " × ")];
+        return h("option", { value: String(v), selected: String(v) === String(val) }, code ? languageName(code, label) : label);
       }));
       if (f.key === "emu.resolution" && !f.options.includes(val)) sel.prepend(h("option", { value: val, selected: true }, val + " (custom)"));
       sel.addEventListener("change", () => write(typeof val === "number" ? Number(sel.value) : sel.value));

@@ -2,13 +2,38 @@
 // Tags: "fps-up" (faster), "fps-down" (costs speed), "fix" (fixes some games), "risk" (may crash), "debug".
 
 const RES = ["1280x720", "1600x900", "1920x1080", "2560x1440", "3840x2160"];
+// Console language ids. The third value is the language code, so the list is shown in the interface's language.
 const LANGS = [
-  [0, "Japanese"], [1, "English (US)"], [2, "French"], [3, "Spanish (Spain)"], [4, "German"], [5, "Italian"],
-  [6, "Dutch"], [7, "Portuguese (Portugal)"], [8, "Russian"], [9, "Korean"], [10, "Chinese (Traditional)"],
-  [11, "Chinese (Simplified)"], [12, "Finnish"], [13, "Swedish"], [14, "Danish"], [15, "Norwegian"], [16, "Polish"],
-  [17, "Portuguese (Brazil)"], [18, "English (UK)"], [19, "Turkish"], [20, "Spanish (Latin America)"], [21, "Arabic"],
-  [22, "French (Canada)"], [23, "Czech"], [24, "Hungarian"], [25, "Greek"], [26, "Romanian"], [27, "Thai"],
-  [28, "Vietnamese"], [29, "Indonesian"],
+  [0, "Japanese", "ja"],
+  [1, "English (US)", "en-US"],
+  [2, "French", "fr"],
+  [3, "Spanish (Spain)", "es-ES"],
+  [4, "German", "de"],
+  [5, "Italian", "it"],
+  [6, "Dutch", "nl"],
+  [7, "Portuguese (Portugal)", "pt-PT"],
+  [8, "Russian", "ru"],
+  [9, "Korean", "ko"],
+  [10, "Chinese (Traditional)", "zh-Hant"],
+  [11, "Chinese (Simplified)", "zh-Hans"],
+  [12, "Finnish", "fi"],
+  [13, "Swedish", "sv"],
+  [14, "Danish", "da"],
+  [15, "Norwegian", "nb"],
+  [16, "Polish", "pl"],
+  [17, "Portuguese (Brazil)", "pt-BR"],
+  [18, "English (UK)", "en-GB"],
+  [19, "Turkish", "tr"],
+  [20, "Spanish (Latin America)", "es-419"],
+  [21, "Arabic", "ar"],
+  [22, "French (Canada)", "fr-CA"],
+  [23, "Czech", "cs"],
+  [24, "Hungarian", "hu"],
+  [25, "Greek", "el"],
+  [26, "Romanian", "ro"],
+  [27, "Thai", "th"],
+  [28, "Vietnamese", "vi"],
+  [29, "Indonesian", "id"],
 ];
 
 export const SECTIONS = [

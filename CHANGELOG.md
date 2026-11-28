@@ -2,6 +2,7 @@
 
 ## 0.10.2 Beta — unreleased
 - **New interface languages: Deutsch, Français, Italiano and Русский.** Settings → Appearance → Language, or Automatic picks them from the Windows language. Engines and games keep their own language.
+- The console language list (Settings → System) now shows its names in the interface language, so it no longer reads "Russian" in English in a Portuguese interface.
 - **New engine: PS5PCEM** ([iStark/PS5PCEM](https://github.com/iStark/PS5PCEM), GPL-3.0). An independent PS5 emulator with its own code, so it can run games the other engines cannot. Settings → Engines → Download, or "Get the rest" in setup.
 - **Engine order for new games:** KytyPS5 → PS5PCEM → SharpEmu → AnyPS5. If KytyPS5 closes or crashes, PS5PCEM tries next. Your saved order gets PS5PCEM right after KytyPS5, and a game that already worked keeps opening in the engine that ran it.
 - PS5PCEM uses Strata's **Resolution** (rounded to 1080p, 1440p or 4K) and **Performance overlay** (FPS in its window title). It has no fullscreen yet, so it always opens in a window.
