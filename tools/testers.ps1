@@ -91,6 +91,12 @@ function Add-Mano {
         gh api -X PUT "repos/$repo/collaborators/$gh" -f permission=pull *> $null
         if ($LASTEXITCODE -eq 0) { Write-Host "Convite enviado para @$gh (ele aceita pelo e-mail ou em github.com/$repo/invitations)." -ForegroundColor Green }
         else { Write-Host "Nao deu para convidar @$gh (confere o nome de usuario)." -ForegroundColor Red }
+        # Strata Engine (repo strata-motor), se ja existir: os manos baixam o motor de la.
+        gh repo view "$me/strata-motor" *> $null
+        if ($LASTEXITCODE -eq 0) {
+            gh api -X PUT "repos/$me/strata-motor/collaborators/$gh" -f permission=pull *> $null
+            if ($LASTEXITCODE -eq 0) { Write-Host "Convidado tambem no strata-motor (Strata Engine)." -ForegroundColor Green }
+        }
     }
     try { Set-Clipboard -Value $code } catch { }
     Write-Host ""
@@ -116,7 +122,10 @@ function Remove-Mano {
     $m.Ativo = $false
     Save-List $list
     Update-Revoked $list
-    if ($m.GitHub) { gh api -X DELETE "repos/$repo/collaborators/$($m.GitHub)" *> $null }
+    if ($m.GitHub) {
+        gh api -X DELETE "repos/$repo/collaborators/$($m.GitHub)" *> $null
+        gh api -X DELETE "repos/$me/strata-motor/collaborators/$($m.GitHub)" *> $null
+    }
     Write-Host "$name removido. O codigo dele para de funcionar na PROXIMA build (rode o compilar_na_nuvem.bat)." -ForegroundColor Yellow
 }
 

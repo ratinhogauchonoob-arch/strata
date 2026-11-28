@@ -147,7 +147,7 @@ async function mock(cmd, a) {
   switch (cmd) {
     case "bootstrap":
       return { app: "Strata", version: "0.10.1", channel: "beta", ps4: MPS4, platform: "web", data_dir: "C:/Strata/data", games_dir: "C:/Strata/data/Games", settings: structuredClone(mset), engine: "C:/Strata/data/engine/KytyPS5-Windows-x64/kyty_emulator.exe", running: mrun,
-        test_build: MTEST ? { repo: "you/strata-builds", build: "12", locked: MTEST === "lock" && !mtester, tester: mtester } : null };
+        test_build: MTEST ? { repo: "you/strata-builds", build: "12", locked: MTEST === "lock" && !mtester, tester: mtester, engine: "Strata Engine" } : null };
     case "save_settings": mset = structuredClone(a.settings); try { sessionStorage.setItem("strata.mockSettings", JSON.stringify(mset)); } catch { /* storage off */ } mlog("debug", "settings", "saved"); return structuredClone(mset);
     case "system_info": return demoSys;
     case "auto_profile": return demoProfile;

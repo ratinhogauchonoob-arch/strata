@@ -25,6 +25,13 @@ pub fn build_number() -> Option<&'static str> {
     set(option_env!("STRATA_BUILD_NUMBER"))
 }
 
+/// "owner/strata-engine" in test builds: Kyty's slot downloads Strata Engine (our KytyPS5 fork)
+/// from that repo's releases instead of the official KytyPS5.
+pub fn engine_repo() -> Option<&'static str> {
+    repo()?;
+    set(option_env!("STRATA_ENGINE_REPO"))
+}
+
 fn key() -> Option<&'static str> {
     set(option_env!("STRATA_TESTER_KEY"))
 }

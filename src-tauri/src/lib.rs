@@ -92,6 +92,8 @@ struct TestBuild {
     /// Needs a tester code before games can start.
     locked: bool,
     tester: Option<String>,
+    /// "Strata Engine" when Kyty's slot runs our fork.
+    engine: Option<&'static str>,
 }
 
 fn test_build(s: &Settings) -> Option<TestBuild> {
@@ -102,6 +104,7 @@ fn test_build(s: &Settings) -> Option<TestBuild> {
         build: testers::build_number(),
         locked: !ok,
         tester: if ok && testers::required() { testers::tester_name(&s.tester_code) } else { None },
+        engine: engines::strata_engine().then_some("Strata Engine"),
     })
 }
 
@@ -1110,8 +1113,8 @@ fn engines_status(state: State<AppState>) -> Vec<EngineStatus> {
             let p = engines::find(d, &s.engine_path(d.id), &state.data);
             EngineStatus {
                 id: d.id,
-                name: d.name,
-                repo: d.repo,
+                name: engines::display_name(d),
+                repo: engines::repo(d),
                 summary: d.summary,
                 platforms: d.platforms.iter().filter(|p| PS4_ENABLED || **p == engines::Platform::Ps5).map(|p| p.as_str()).collect(),
                 archives: d.archives,
@@ -1233,10 +1236,29 @@ async fn export_diagnostics(state: State<'_, AppState>) -> Result<String, String
     if let Some(r) = testers::repo() {
         out.push_str(&format!("[test build]\n{r} build {}\n\n", testers::build_number().unwrap_or("?")));
     }
-    out.push_str(&format!("\n[settings]\n{}\n\n[recent log]\n", serde_json::to_string_pretty(&redacted).unwrap_or_default()));
+    out.push_str(&format!("\n[settings]\n{}\n\n", serde_json::to_string_pretty(&redacted).unwrap_or_default()));
+    // What each engine did with each game (strata-motor/motors-logs.py reads these blocks).
+    if let Ok(rd) = std::fs::read_dir(compat::dir(&state.data)) {
+        let mut files: Vec<_> = rd.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "json")).collect();
+        files.sort();
+        for p in files {
+            if let Ok(t) = std::fs::read_to_string(&p) {
+                let name = p.file_name().unwrap_or_default().to_string_lossy().into_owned();
+                out.push_str(&format!("=== compat: {name} ===\n{}\n=== end compat ===\n", t.trim()));
+            }
+        }
+        out.push('\n');
+    }
+    out.push_str("[recent log]\n");
     let lines = logs::since(0);
     for l in lines.iter().rev().take(800).collect::<Vec<_>>().into_iter().rev() {
         out.push_str(&format!("{} {:5} [{}] {}\n", l.t, l.level, l.source, l.msg));
+    }
+    // Folders under the user's profile carry their Windows user name: shown as %USERPROFILE%.
+    if let Some(home) = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).map(|h| h.to_string_lossy().into_owned()).filter(|h| h.len() > 3) {
+        for form in [home.clone(), home.replace('\\', "\\\\"), home.replace('\\', "/")] {
+            out = out.replace(&form, "%USERPROFILE%");
+        }
     }
     let path = logs::logs_dir(&state.data).join(format!("diagnostics-{}.txt", logs::stamp()));
     std::fs::write(&path, out).map_err(|e| e.to_string())?;

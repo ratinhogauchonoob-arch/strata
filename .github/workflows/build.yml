@@ -34,6 +34,8 @@ jobs:
           STRATA_BUILD_NUMBER: ${{ endsWith(github.repository, '-builds') && github.run_number || '' }}
           STRATA_TESTER_KEY: ${{ endsWith(github.repository, '-builds') && secrets.STRATA_TESTER_KEY || '' }}
           STRATA_TESTER_REVOKED: ${{ endsWith(github.repository, '-builds') && vars.STRATA_TESTER_REVOKED || '' }}
+          # Kyty's slot downloads Strata Engine (our KytyPS5 fork, strata-motor) from this repo's releases.
+          STRATA_ENGINE_REPO: ${{ endsWith(github.repository, '-builds') && format('{0}/strata-engine', github.repository_owner) || '' }}
 
       - name: Collect files
         shell: pwsh

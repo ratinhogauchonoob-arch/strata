@@ -1548,6 +1548,8 @@ window.addEventListener("unhandledrejection", (e) => log("error", `UI promise re
 // ───────────────────────── start ─────────────────────────
 (async function main() {
   S.boot = await invoke("bootstrap");
+  // Test builds: Kyty's slot runs Strata Engine (our KytyPS5 fork).
+  if (S.boot.test_build?.engine) ENGINE_NAME.kyty = S.boot.test_build.engine;
   S.settings = S.boot.settings;
   S.running = S.boot.running;
   S.lang = i18n.start(S.settings.ui.language);

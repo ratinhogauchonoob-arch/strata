@@ -220,10 +220,11 @@ pub fn extract(zip_path: &Path, dest: &Path) -> Result<usize, String> {
 pub fn download_latest(def: &EngineDef, data: &Path, report: &dyn Fn(Progress)) -> Result<PathBuf, String> {
     let id = def.id;
     let p = |stage: &str, r: u64, t: u64, m: &str| Progress { stage: stage.into(), received: r, total: t, message: m.into(), engine: id.into() };
-    report(p("fetching", 0, 0, &format!("Asking GitHub for the latest {} release…", def.name)));
+    let name_shown = crate::engines::display_name(def);
+    report(p("fetching", 0, 0, &format!("Asking GitHub for the latest {name_shown} release…")));
     let agent = ureq::AgentBuilder::new().user_agent("Strata-Launcher").build();
     let body = agent
-        .get(&format!("https://api.github.com/repos/{}/releases?per_page=15", def.repo))
+        .get(&format!("https://api.github.com/repos/{}/releases?per_page=15", crate::engines::repo(def)))
         .call()
         .map_err(|e| format!("GitHub request failed: {e}"))?
         .into_string()
@@ -233,8 +234,8 @@ pub fn download_latest(def: &EngineDef, data: &Path, report: &dyn Fn(Progress)) 
         return download_anyps5(def, data, &agent, &list, report);
     }
     let (tag, (name, url, size)) =
-        pick_release(&list).ok_or_else(|| format!("No {} release has a .zip for this system yet.", def.name))?;
-    logs::info("download", &format!("{} release {tag}: {name} ({} MB)", def.name, size / 1_048_576));
+        pick_release(&list).ok_or_else(|| format!("No {name_shown} release has a .zip for this system yet."))?;
+    logs::info("download", &format!("{name_shown} release {tag}: {name} ({} MB)", size / 1_048_576));
 
     let engine_dir = crate::engines::bin_dir(data, id);
     fs::create_dir_all(&engine_dir).map_err(|e| e.to_string())?;

@@ -111,6 +111,50 @@ pub const ENGINES: &[EngineDef] = &[
     },
 ];
 
+/// Test builds only: the "kyty" slot runs Strata Engine, our KytyPS5 fork. Same program and
+/// command line, so everything Strata does for KytyPS5 applies; only where it comes from changes.
+pub fn strata_engine() -> bool {
+    crate::testers::engine_repo().is_some()
+}
+
+/// GitHub repo an engine is downloaded from.
+pub fn repo(d: &EngineDef) -> &'static str {
+    match crate::testers::engine_repo() {
+        Some(r) if d.id == "kyty" => r,
+        _ => d.repo,
+    }
+}
+
+pub fn display_name(d: &EngineDef) -> &'static str {
+    if d.id == "kyty" && strata_engine() {
+        "Strata Engine"
+    } else {
+        d.name
+    }
+}
+
+/// Strata Engine releases live in data/engine/strata/StrataEngine-<build>-windows-x64.
+pub fn strata_engine_dir(data: &Path) -> PathBuf {
+    data.join("engine").join("strata")
+}
+
+/// The newest Strata Engine build that is unpacked (by build number, not by name).
+fn newest_strata_engine(def: &EngineDef, data: &Path) -> Option<PathBuf> {
+    let rd = std::fs::read_dir(strata_engine_dir(data)).ok()?;
+    let mut dirs: Vec<(u64, PathBuf)> = rd
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.is_dir())
+        .map(|p| {
+            let n = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            let num = n.split('-').nth(1).and_then(|x| x.parse().ok()).unwrap_or(0);
+            (num, p)
+        })
+        .collect();
+    dirs.sort();
+    dirs.into_iter().rev().find_map(|(_, d)| search(def, &d, 2))
+}
+
 pub fn def(id: &str) -> Option<&'static EngineDef> {
     ENGINES.iter().find(|e| e.id == id)
 }
@@ -133,7 +177,9 @@ pub fn root_dir(data: &Path, id: &str) -> PathBuf {
 }
 
 pub fn bin_dir(data: &Path, id: &str) -> PathBuf {
-    if id == "kyty" {
+    if id == "kyty" && strata_engine() {
+        strata_engine_dir(data)
+    } else if id == "kyty" {
         root_dir(data, id)
     } else {
         root_dir(data, id).join("bin")
@@ -175,6 +221,11 @@ pub fn find(def: &EngineDef, configured: &str, data: &Path) -> Option<PathBuf> {
         }
     }
     if def.kind == Kind::Kyty {
+        if strata_engine() {
+            if let Some(p) = newest_strata_engine(def, data) {
+                return Some(p);
+            }
+        }
         return crate::engine::find_engine("", data);
     }
     search(def, &bin_dir(data, def.id), 3)
