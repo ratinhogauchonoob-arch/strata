@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-pub const SETTINGS_VERSION: u32 = 4;
+pub const SETTINGS_VERSION: u32 = 5;
 
 /// Engine options. Field names map 1:1 to engine command-line switches (see engine.rs).
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -345,6 +345,14 @@ impl Settings {
 
     /// One-time changes for files written by older versions (runs before sanitize).
     pub fn migrate(&mut self) {
+        if self.version < 5 {
+            // 0.10.2: PS5PCEM joins as the second PS5 engine, right after KytyPS5.
+            let o = &mut self.engines.order_ps5;
+            if !o.iter().any(|x| x == "ps5pcem") {
+                let at = o.iter().position(|x| x == "kyty").map(|i| i + 1).unwrap_or(0);
+                o.insert(at, "ps5pcem".into());
+            }
+        }
         if self.version < 4 {
             // 0.10.1: priority follows the PC unless the player picked something else.
             if self.perf.priority == "normal" {
@@ -526,6 +534,22 @@ mod tests {
         s.emu.vblank_frequency = 999;
         s.sanitize();
         assert_eq!(s.emu.vblank_frequency, 500);
+    }
+
+    #[test]
+    fn ps5pcem_joins_saved_orders() {
+        let dir = std::env::temp_dir().join(format!("strata_set5_{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("settings.json");
+        fs::write(&p, r#"{"version":4,"engines":{"order_ps5":["kyty","sharpemu","anyps5"]}}"#).unwrap();
+        assert_eq!(Settings::load(&p).engines.order_ps5, ["kyty", "ps5pcem", "sharpemu", "anyps5"]);
+        fs::write(&p, r#"{"version":4,"engines":{"order_ps5":["sharpemu","kyty","anyps5"]}}"#).unwrap();
+        assert_eq!(Settings::load(&p).engines.order_ps5, ["sharpemu", "kyty", "ps5pcem", "anyps5"], "custom order: right after KytyPS5");
+        // Already on 0.10.2: a player's order is left alone.
+        fs::write(&p, r#"{"version":5,"engines":{"order_ps5":["ps5pcem","kyty","sharpemu","anyps5"]}}"#).unwrap();
+        assert_eq!(Settings::load(&p).engines.order_ps5, ["ps5pcem", "kyty", "sharpemu", "anyps5"]);
+        assert_eq!(Settings::default().engines.order_ps5, ["kyty", "ps5pcem", "sharpemu", "anyps5"]);
+        let _ = fs::remove_dir_all(dir);
     }
 
     #[test]

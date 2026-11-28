@@ -309,7 +309,12 @@ pub fn launch(req: LaunchRequest, on_exit: impl FnOnce(ExitInfo) + Send + 'stati
         cmd.current_dir(&plan.cwd);
     }
     for (k, v) in &plan.env {
-        cmd.env(k, v);
+        // An empty value removes the variable: some engines switch an option on when it is set at all.
+        if v.is_empty() {
+            cmd.env_remove(k);
+        } else {
+            cmd.env(k, v);
+        }
     }
     hide_console(&mut cmd);
     logs::info("engine", &format!("Starting {} with {} ({} of {})", req.title, req.engine_name, req.attempt, req.attempts));
@@ -378,7 +383,16 @@ pub fn launch(req: LaunchRequest, on_exit: impl FnOnce(ExitInfo) + Send + 'stati
                 let status = child.lock().unwrap().try_wait();
                 match status {
                     Ok(Some(s)) => break s.code(),
-                    Ok(None) => std::thread::sleep(Duration::from_millis(250)),
+                    Ok(None) => {
+                        // The engine said it keeps going without a game window (PS5PCEM without
+                        // Vulkan): nobody can play that, so close it and let the next engine try.
+                        let give_up = findings.lock().unwrap().give_up;
+                        if give_up && !skip.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                            logs::warn("engine", "The engine has no game window — closing it so the next engine can try.");
+                            let _ = child.lock().unwrap().kill();
+                        }
+                        std::thread::sleep(Duration::from_millis(250));
+                    }
                     Err(_) => break None,
                 }
             };

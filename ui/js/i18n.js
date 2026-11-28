@@ -172,7 +172,7 @@ const T = [
   // ── Display ──
   ["Window size and how frames reach the screen.", "Tamaño de la ventana y cómo llegan los cuadros a la pantalla.", "Tamanho da janela e como os quadros chegam à tela."],
   ["Resolution", "Resolución", "Resolução"],
-  ["Window and output size for KytyPS5 and SharpEmu. Higher sizes look sharper but cost performance. 1280×720 is the safest on laptops.", "Tamaño de ventana y salida para KytyPS5 y SharpEmu. Más grande se ve mejor pero cuesta rendimiento. 1280×720 es lo más seguro en laptops.", "Tamanho da janela e da saída no KytyPS5 e no SharpEmu. Maior fica mais nítido, mas custa desempenho. 1280×720 é o mais seguro em notebooks."],
+  ["Window and output size for KytyPS5 and SharpEmu (PS5PCEM rounds it to 1080p, 1440p or 4K). Higher sizes look sharper but cost performance. 1280×720 is the safest on laptops.", "Tamaño de ventana y salida para KytyPS5 y SharpEmu (PS5PCEM lo redondea a 1080p, 1440p o 4K). Más grande se ve mejor pero cuesta rendimiento. 1280×720 es lo más seguro en laptops.", "Tamanho da janela e da saída no KytyPS5 e no SharpEmu (o PS5PCEM arredonda para 1080p, 1440p ou 4K). Maior fica mais nítido, mas custa desempenho. 1280×720 é o mais seguro em notebooks."],
   ["Presentation", "Presentación", "Apresentação"],
   ["Mailbox — smooth, no tearing", "Mailbox — fluido, sin cortes", "Mailbox — suave, sem cortes"],
   ["Immediate — fastest, may tear", "Immediate — lo más rápido, puede cortar", "Immediate — o mais rápido, pode cortar"],
@@ -180,7 +180,7 @@ const T = [
   ["Immediate gives the most frames; Fifo adds input delay.", "Immediate da más cuadros; Fifo añade retraso en los controles.", "Immediate dá mais quadros; Fifo adiciona atraso nos controles."],
   ["Graphics card", "Tarjeta gráfica", "Placa de vídeo"],
   ["On laptops pick the dedicated GPU, never the integrated one.", "En laptops elige la GPU dedicada, nunca la integrada.", "Em notebooks escolha a GPU dedicada, nunca a integrada."],
-  ["Borderless fullscreen on the current monitor.", "Pantalla completa sin bordes en el monitor actual.", "Tela cheia sem bordas no monitor atual."],
+  ["Borderless fullscreen on the current monitor. PS5PCEM always opens in a window for now.", "Pantalla completa sin bordes en el monitor actual. Por ahora PS5PCEM siempre abre en ventana.", "Tela cheia sem bordas no monitor atual. Por enquanto o PS5PCEM sempre abre em janela."],
   ["Stretch to window", "Estirar a la ventana", "Esticar na janela"],
   ["Fill the window instead of keeping the aspect ratio.", "Llena la ventana en vez de mantener la proporción.", "Preenche a janela em vez de manter a proporção."],
   ["HDR output", "Salida HDR", "Saída HDR"],
@@ -191,7 +191,7 @@ const T = [
   ["Auto (match monitor)", "Auto (igual al monitor)", "Auto (igual ao monitor)"],
   ["Auto matches the monitor Strata is on (144 Hz, 280 Hz…). If a game runs too fast, set this game to 60 Hz.", "Auto usa la frecuencia del monitor donde está Strata (144 Hz, 280 Hz…). Si un juego va demasiado rápido, ponlo en 60 Hz.", "Auto usa a taxa do monitor onde o Strata está (144 Hz, 280 Hz…). Se um jogo ficar rápido demais, coloque 60 Hz nele."],
   ["Performance overlay", "Contador de rendimiento", "Contador de desempenho"],
-  ["KytyPS5: FPS, frame time and memory (F2 toggles it). In shadPS4 and AnyPS5 press F10 while playing.", "KytyPS5: FPS, tiempo por cuadro y memoria (F2 lo muestra). En shadPS4 y AnyPS5 pulsa F10 mientras juegas.", "KytyPS5: FPS, tempo por quadro e memória (F2 mostra). No shadPS4 e no AnyPS5 aperte F10 durante o jogo."],
+  ["KytyPS5: FPS, frame time and memory (F2 toggles it). In shadPS4 and AnyPS5 press F10 while playing. PS5PCEM shows the FPS in its window title.", "KytyPS5: FPS, tiempo por cuadro y memoria (F2 lo muestra). En shadPS4 y AnyPS5 pulsa F10 mientras juegas. PS5PCEM muestra los FPS en el título de su ventana.", "KytyPS5: FPS, tempo por quadro e memória (F2 mostra). No shadPS4 e no AnyPS5 aperte F10 durante o jogo. O PS5PCEM mostra o FPS no título da janela."],
 
   // ── Rendering ──
   ["Speed versus accuracy. Leave fixes off unless a game shows black screens or missing textures.", "Velocidad contra precisión. Deja las correcciones apagadas salvo que un juego muestre pantallas negras o texturas que faltan.", "Velocidade contra precisão. Deixe as correções desligadas, a não ser que o jogo mostre tela preta ou texturas faltando."],
@@ -285,7 +285,7 @@ const T = [
   ["This game has its own keys.", "Este juego tiene sus propias teclas.", "Este jogo tem teclas próprias."],
   ["This game uses the global keys.", "Este juego usa las teclas generales.", "Este jogo usa as teclas gerais."],
   ["Use global keys again", "Usar las teclas generales otra vez", "Usar as teclas gerais de novo"],
-  ["Keys apply to AnyPS5. KytyPS5 and SharpEmu use their own fixed layout; the options below this list still apply to KytyPS5.", "Las teclas sirven para AnyPS5. KytyPS5 y SharpEmu usan su propio esquema fijo; las opciones debajo de esta lista sí sirven para KytyPS5.", "As teclas valem para o AnyPS5. O KytyPS5 e o SharpEmu usam um esquema fixo próprio; as opções abaixo desta lista ainda valem para o KytyPS5."],
+  ["Keys apply to AnyPS5. KytyPS5, PS5PCEM and SharpEmu use their own fixed layout; the options below this list still apply to KytyPS5.", "Las teclas sirven para AnyPS5. KytyPS5, PS5PCEM y SharpEmu usan su propio esquema fijo; las opciones debajo de esta lista sí sirven para KytyPS5.", "As teclas valem para o AnyPS5. O KytyPS5, o PS5PCEM e o SharpEmu usam um esquema fixo próprio; as opções abaixo desta lista ainda valem para o KytyPS5."],
   ["Player 1", "Jugador 1", "Jogador 1"],
   ["Player 2", "Jugador 2", "Jogador 2"],
   ["Player 3", "Jugador 3", "Jogador 3"],
@@ -312,7 +312,7 @@ const T = [
   ["Change folder", "Cambiar carpeta", "Trocar pasta"],
 
   // ── Engines ──
-  ["Strata runs games through open-source engines (all GPL-2.0), downloaded from their official GitHub releases. If one engine cannot run a game, Strata tries the next.", "Strata abre los juegos con motores de código abierto (todos GPL-2.0), descargados de sus versiones oficiales en GitHub. Si un motor no puede con un juego, Strata prueba el siguiente.", "O Strata abre os jogos com motores de código aberto (todos GPL-2.0), baixados das versões oficiais no GitHub. Se um motor não rodar o jogo, o Strata tenta o próximo."],
+  ["Strata runs games through open-source engines (GPL-2.0 and GPL-3.0), downloaded from their official GitHub releases. If one engine cannot run a game, Strata tries the next.", "Strata abre los juegos con motores de código abierto (GPL-2.0 y GPL-3.0), descargados de sus versiones oficiales en GitHub. Si un motor no puede con un juego, Strata prueba el siguiente.", "O Strata abre os jogos com motores de código aberto (GPL-2.0 e GPL-3.0), baixados das versões oficiais no GitHub. Se um motor não rodar o jogo, o Strata tenta o próximo."],
   ["PS5 engines", "Motores de PS5", "Motores de PS5"],
   ["Engines, best first", "Motores, el mejor primero", "Motores, o melhor primeiro"],
   ["Strata tries these from left to right. Use the arrows to change the order.", "Strata los prueba de izquierda a derecha. Usa las flechas para cambiar el orden.", "O Strata tenta da esquerda para a direita. Use as setas para mudar a ordem."],
@@ -333,9 +333,14 @@ const T = [
   ["Forget the engine that worked", "Olvidar el motor que funcionó", "Esquecer o motor que funcionou"],
   ["Next launch starts again from the first engine.", "La próxima vez empieza otra vez por el primer motor.", "Na próxima vez começa de novo pelo primeiro motor."],
   ["No engine for this game yet", "Aún no hay motor para este juego", "Ainda não há motor para este jogo"],
-  ["Strata needs a PS5 engine to start games. Download KytyPS5, SharpEmu and AnyPS5 now?", "Strata necesita un motor de PS5 para abrir juegos. ¿Descargar KytyPS5, SharpEmu y AnyPS5 ahora?", "O Strata precisa de um motor de PS5 para abrir jogos. Baixar KytyPS5, SharpEmu e AnyPS5 agora?"],
-  ["Downloads KytyPS5, SharpEmu and AnyPS5 from their official GitHub releases. If one cannot run a game, Strata tries the next.", "Descarga KytyPS5, SharpEmu y AnyPS5 de sus versiones oficiales en GitHub. Si uno no puede con un juego, Strata prueba el siguiente.", "Baixa KytyPS5, SharpEmu e AnyPS5 das versões oficiais no GitHub. Se um não rodar o jogo, o Strata tenta o próximo."],
+  ["Strata needs a PS5 engine to start games. Download KytyPS5, PS5PCEM, SharpEmu and AnyPS5 now?", "Strata necesita un motor de PS5 para abrir juegos. ¿Descargar KytyPS5, PS5PCEM, SharpEmu y AnyPS5 ahora?", "O Strata precisa de um motor de PS5 para abrir jogos. Baixar KytyPS5, PS5PCEM, SharpEmu e AnyPS5 agora?"],
+  ["Downloads KytyPS5, PS5PCEM, SharpEmu and AnyPS5 from their official GitHub releases. If one cannot run a game, Strata tries the next.", "Descarga KytyPS5, PS5PCEM, SharpEmu y AnyPS5 de sus versiones oficiales en GitHub. Si uno no puede con un juego, Strata prueba el siguiente.", "Baixa KytyPS5, PS5PCEM, SharpEmu e AnyPS5 das versões oficiais no GitHub. Se um não rodar o jogo, o Strata tenta o próximo."],
   ["Get the rest", "Descargar los demás", "Baixar os outros"],
+  ["PS5 translation layer. Goes in-game in many titles. Uses every setting in Strata.", "Capa de traducción de PS5. Entra al juego en muchos títulos. Usa todos los ajustes de Strata.", "Camada de tradução de PS5. Entra no jogo em muitos títulos. Usa todas as configurações do Strata."],
+  ["Independent PS5 emulator with its own code. Runs some games the others cannot. Opens in a window for now.", "Emulador de PS5 independiente, con código propio. Abre algunos juegos que los otros no pueden. Por ahora abre en ventana.", "Emulador de PS5 independente, com código próprio. Roda alguns jogos que os outros não rodam. Por enquanto abre em janela."],
+  ["PS5 emulator written in C#, with an experimental PS4 mode.", "Emulador de PS5 escrito en C#, con un modo experimental de PS4.", "Emulador de PS5 escrito em C#, com um modo experimental de PS4."],
+  ["Converts the game into a native program once, then runs it. Very early.", "Convierte el juego en un programa nativo una vez y luego lo ejecuta. Muy temprano todavía.", "Converte o jogo em um programa nativo uma vez e depois roda. Ainda bem no começo."],
+  ["Engines: KytyPS5, SharpEmu, AnyPS5 (GPL-2.0) and PS5PCEM (GPL-3.0) — by their own contributors, downloaded from their official GitHub releases.", "Motores: KytyPS5, SharpEmu, AnyPS5 (GPL-2.0) y PS5PCEM (GPL-3.0), de sus propios autores, descargados de sus versiones oficiales en GitHub.", "Motores: KytyPS5, SharpEmu, AnyPS5 (GPL-2.0) e PS5PCEM (GPL-3.0), dos próprios autores, baixados das versões oficiais no GitHub."],
   ["Install the first", "Instala el primero", "Instale o primeiro"],
 
   // ── Community ──
@@ -500,6 +505,7 @@ const PREFIX = [
 const RX = [
   [/^(\d+) games found\.$/, "$1 juegos encontrados.", "$1 jogos encontrados."],
   [/^(\S+) skipped — trying (.+)…$/, "$1 saltado — probando $2…", "$1 pulado — tentando $2…"],
+  [/^(\S+) closed after (\d+) s \((.+)\) — trying (.+)…$/, "$1 se cerró a los $2 s ($3) — probando $4…", "$1 fechou após $2 s ($3) — tentando $4…"],
   [/^(\S+) closed after (\d+) s — trying (.+)…$/, "$1 se cerró a los $2 s — probando $3…", "$1 fechou após $2 s — tentando $3…"],
   [/^(.+) · worked after (\d+) s$/, "$1 · funcionó tras $2 s", "$1 · funcionou após $2 s"],
   [/^(.+) · failed after (\d+) s$/, "$1 · falló tras $2 s", "$1 · falhou após $2 s"],

@@ -174,12 +174,16 @@ pub struct Findings {
     pub last_error: String,
     /// Why the engine stopped, in its own words, with file paths shortened.
     /// KytyPS5: the line after "--- Fatal Error ---"; SharpEmu: "Process terminated." /
-    /// "Unhandled exception." / "[LOADER][ERROR]"; AnyPS5: "FATAL:".
+    /// "Unhandled exception." / "[LOADER][ERROR]"; AnyPS5: "FATAL:"; PS5PCEM: "guest execution
+    /// stopped:" / "cannot link".
     pub reason: String,
     #[serde(skip)]
     pub(crate) reason_rank: u8,
     #[serde(skip)]
     pub(crate) expect_reason: bool,
+    /// The engine keeps running without a game window, so Strata should close it.
+    #[serde(skip)]
+    pub(crate) give_up: bool,
 }
 
 /// Replaces file paths with their file name ("C:\a\src\x.cpp:12" → "x.cpp:12") and drops
@@ -251,6 +255,26 @@ pub fn scan_line(line: &str, f: &mut Findings) {
     }
     if let Some(r) = after(t, "[LOADER][ERROR]") {
         set_reason(f, 1, r);
+    }
+    // PS5PCEM (src/game_run.zig): what stopped the game, and the case where it carries on
+    // without a window ("live Vulkan renderer unavailable: …; continuing headless").
+    if t.starts_with("guest execution stopped:") || t.starts_with("cannot link ") {
+        set_reason(f, 2, t);
+    }
+    if t.starts_with("live Vulkan") && t.ends_with("continuing headless") {
+        let what = t.trim_end_matches("continuing headless").trim_end_matches([';', ' ']);
+        set_reason(f, 2, &format!("no game window ({what})"));
+        f.give_up = true;
+    }
+    // PS5PCEM: "  unresolved D:\Game\eboot.bin: az-0R6eviZ0 libSceNpToolkit2 function"
+    if let Some(r) = t.strip_prefix("unresolved ") {
+        if let Some(i) = r.find(": ") {
+            let nid = first_token(&r[i + 2..]);
+            if nid.len() == 11 && nid.bytes().all(is_nid_char) {
+                set_reason(f, 1, &format!("missing function {nid}"));
+                f.missing_functions.insert(nid);
+            }
+        }
     }
     // SharpEmu: "Missing HLE export for NID: qCSfqDILlns"
     if let Some(r) = after(line, "Missing HLE export for NID:") {
@@ -500,6 +524,22 @@ mod tests {
         let mut a = Findings::default();
         scan_line("FATAL: unsupported AGC packet 0x12 on thread 7", &mut a);
         assert_eq!(a.reason, "unsupported AGC packet 0x12 on thread 7");
+
+        // PS5PCEM: missing functions, a link failure, and the "no window" case.
+        let mut p = Findings::default();
+        scan_line("  unresolved D:\\Games\\Ridge\\eboot.bin: az-0R6eviZ0 libSceNpToolkit2 function", &mut p);
+        assert!(p.missing_functions.contains("az-0R6eviZ0"), "{:?}", p.missing_functions);
+        assert_eq!(p.reason, "missing function az-0R6eviZ0");
+        scan_line("cannot link D:\\Games\\Ridge\\eboot.bin: UnresolvedImport", &mut p);
+        assert_eq!(p.reason, "cannot link eboot.bin: UnresolvedImport", "a link failure beats one missing function");
+        assert!(!p.give_up);
+        let mut w = Findings::default();
+        scan_line("live Vulkan renderer unavailable: NoCompatibleDevice; continuing headless", &mut w);
+        assert!(w.give_up);
+        assert_eq!(w.reason, "no game window (live Vulkan renderer unavailable: NoCompatibleDevice)");
+        let mut g = Findings::default();
+        scan_line("guest execution stopped: GuestFault", &mut g);
+        assert_eq!(g.reason, "guest execution stopped: GuestFault");
     }
 
     #[test]

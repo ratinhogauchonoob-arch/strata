@@ -72,8 +72,8 @@ const S = {
   stats: null,
   sizes: {},
 };
-const ENGINE_NAME = { kyty: "KytyPS5", sharpemu: "SharpEmu", anyps5: "AnyPS5", shadps4: "shadPS4" };
-const PS5_SET = ["kyty", "sharpemu", "anyps5"];
+const ENGINE_NAME = { kyty: "KytyPS5", ps5pcem: "PS5PCEM", sharpemu: "SharpEmu", anyps5: "AnyPS5", shadps4: "shadPS4" };
+const PS5_SET = ["kyty", "ps5pcem", "sharpemu", "anyps5"];
 // Support links. Fill these in to show the "Support Strata" buttons (About page and setup).
 const SUPPORT = { kofi: "", sponsors: "", youtube: "" };
 const SUPPORT_LABEL = { kofi: "Ko-fi", sponsors: "GitHub Sponsors", youtube: "YouTube" };
@@ -966,8 +966,8 @@ function paneControls(pane) {
       own.controls ? h("button", { class: "btn small", "data-nav": true, onclick: () => { own.controls = null; save(); renderPane(); } }, "Use global keys again")
         : h("button", { class: "btn small", "data-nav": true, onclick: () => { own.controls = structuredClone(S.settings.controls); own.controls.enabled = true; save(); renderPane(); } }, "Custom keys for this game")));
   }
-  add(pane, h("div", { class: "banner" }, h("span", {}, PS4() ? "Keys apply to shadPS4 (PS4) and AnyPS5. KytyPS5 and SharpEmu use their own fixed layout; the options below this list still apply to KytyPS5."
-    : "Keys apply to AnyPS5. KytyPS5 and SharpEmu use their own fixed layout; the options below this list still apply to KytyPS5.")));
+  add(pane, h("div", { class: "banner" }, h("span", {}, PS4() ? "Keys apply to shadPS4 (PS4) and AnyPS5. KytyPS5, PS5PCEM and SharpEmu use their own fixed layout; the options below this list still apply to KytyPS5."
+    : "Keys apply to AnyPS5. KytyPS5, PS5PCEM and SharpEmu use their own fixed layout; the options below this list still apply to KytyPS5.")));
   const row = (label, help, ctl) => h("div", { class: "field" + (editable ? "" : " disabled") }, h("div", { class: "name" }, label), help ? h("div", { class: "help" }, help) : null, h("div", { class: "ctl" }, ctl));
   add(pane, 
     row("Let Strata set the keys", "Off = each engine keeps its own default keys. Your old files are kept as .bak.",
@@ -1117,7 +1117,7 @@ function paneAbout(pane) {
       h("div", { style: { display: "flex", gap: "18px", alignItems: "center" } }, h("span", { html: MARK(), style: { width: "54px", height: "54px", display: "block" } }),
         h("div", {}, h("div", { class: "tier", style: { margin: 0 } }, "Strata"), h("div", { class: "micro" }, `Version ${S.boot.version}${S.boot.channel ? " " + S.boot.channel : ""} · ${S.boot.platform}`))),
       h("ul", { style: { marginTop: "20px" } },
-        h("li", {}, `Engines: KytyPS5, SharpEmu, AnyPS5${PS4() ? ", shadPS4" : ""} — each GPL-2.0, by their own contributors, downloaded from their official GitHub releases.`),
+        h("li", {}, `Engines: KytyPS5, SharpEmu, AnyPS5${PS4() ? ", shadPS4" : ""} (GPL-2.0) and PS5PCEM (GPL-3.0) — by their own contributors, downloaded from their official GitHub releases.`),
         h("li", {}, "Strata launcher — GPL-2.0. Fonts: Archivo and IBM Plex Mono (SIL Open Font License)."),
         h("li", {}, "Strata is not affiliated with, endorsed by or connected to any console maker. It ships no games, firmware or keys."),
         h("li", {}, "Only play games you dumped yourself from hardware you own."),
@@ -1326,7 +1326,7 @@ async function needEngine(platform, id) {
   const ps4 = platform === "ps4";
   const ok = await ask(ps4 ? "This is a PS4 game" : "No engine for this game yet",
     ps4 ? `${g?.title || "This game"} needs the PS4 engine (shadPS4, free and open source). Download it now? It takes a minute.`
-      : "Strata needs a PS5 engine to start games. Download KytyPS5, SharpEmu and AnyPS5 now?",
+      : "Strata needs a PS5 engine to start games. Download KytyPS5, PS5PCEM, SharpEmu and AnyPS5 now?",
     "Download");
   if (!ok) return;
   toast("Downloading… you can keep browsing.", "");
@@ -1388,9 +1388,9 @@ function renderWizard(force = false) {
         const cur = PS5_SET.map((id) => S.downloads[id]).find((d) => d && d.stage !== "done" && d.stage !== "error");
         return step(2, have.length > 0, "PS5 engines",
           cur ? `${ENGINE_NAME[cur.engine]}: ${cur.stage}${cur.total ? ` · ${Math.round((cur.received / cur.total) * 100)}%` : ""}`
-            : have.length ? `${have.map((id) => ENGINE_NAME[id]).join(", ")} ready.${have.length < 3 ? " The others can be added later." : ""}`
-            : "Downloads KytyPS5, SharpEmu and AnyPS5 from their official GitHub releases. If one cannot run a game, Strata tries the next.",
-          have.length === 3 ? h("span", { class: "micro" }, "Ready") : h("div", { style: { display: "flex", gap: "8px" } },
+            : have.length ? `${have.map((id) => ENGINE_NAME[id]).join(", ")} ready.${have.length < PS5_SET.length ? " The others can be added later." : ""}`
+            : "Downloads KytyPS5, PS5PCEM, SharpEmu and AnyPS5 from their official GitHub releases. If one cannot run a game, Strata tries the next.",
+          have.length === PS5_SET.length ? h("span", { class: "micro" }, "Ready") : h("div", { style: { display: "flex", gap: "8px" } },
             h("button", { class: "btn small", "data-nav": true, disabled: !!cur, onclick: () => downloadMany(PS5_SET) }, have.length ? "Get the rest" : "Download all"),
             h("button", { class: "btn small", "data-nav": true, onclick: async () => {
               const p = await invoke("pick_folder");

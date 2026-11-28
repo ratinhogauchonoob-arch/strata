@@ -1,4 +1,4 @@
-# Strata (Tauri 2 launcher: KytyPS5, SharpEmu, AnyPS5 for PS5 · shadPS4 for PS4)
+# Strata (Tauri 2 launcher: KytyPS5, PS5PCEM, SharpEmu, AnyPS5 for PS5 · shadPS4 for PS4)
 
 - Backend: src-tauri/src (Rust). Frontend: ui/ (plain ES modules, no build step).
 - Engine is driven only via its CLI; engine.rs::build_args mirrors KytyPS5's official launcher.
@@ -36,3 +36,4 @@
 - Site API: POST /api/compat/report (throttle 60/h), GET /api/compat/knowledge. Public /compatibility shows worked only; /admin/compatibility shows errors.
 - discord.rs APP_ID empty = off. Settings: community.{share,use_results,asked,discord}, ui.tv_mode (html.tv zoom 1.32, F9).
 - 0.10.1: ui/js/i18n.js translates the UI at draw time (English source text → es/pt table; add rows [en, es, pt]). Mock: index.html?lang=es. update.rs checks GitHub releases (REPO const). memcap::resolve_priority handles "auto". Settings v4.
+- 0.10.2: PS5PCEM (iStark/PS5PCEM, Zig, GPL-3.0) is the 2nd PS5 engine (default order kyty → ps5pcem → sharpemu → anyps5; settings v5 inserts it after kyty in saved orders). Strata runs game-run.exe (not the ps5pcem.exe launcher): `--app0 <game dir> <eboot.bin>`, archives as one argument; cwd = data/engines/ps5pcem/user (savedata/ + vulkan_pipeline_cache.bin). Options are env vars: PS5_GRAPHICS_API=vulkan, PS5_OUTPUT_RESOLUTION 1080|1440|2160|4320 (engines::ps5pcem_resolution), PS5_SHOW_FPS / PS5_VULKAN_VALIDATION / PS5_HEADLESS are "set = on", so Plan.env "" removes the variable (engine.rs). No fullscreen (fixed WS_CAPTION window). Release asset PS5PCEM-<v>-windows-x64-portable.zip (zip holds a folder; search() finds game-run.exe). Fatal lines: "guest execution stopped:", "cannot link …", "  unresolved <file>: <NID> <lib> <kind>"; "live Vulkan …; continuing headless" sets Findings.give_up → the watcher kills it with skip so the next engine runs.

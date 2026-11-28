@@ -20,6 +20,13 @@ async def main():
             problems.append("[es] Library tab not translated")
         if not await pg.locator("#topbar .chip.update").count():
             problems.append("[es] update chip missing")
+        # engine summaries are translated too
+        await pg.click("#wizard >> text=Aplicar"); await pg.wait_for_timeout(300)
+        await pg.click("#wizard >> text=Empezar"); await pg.wait_for_timeout(400)
+        await pg.click("#tab-settings"); await pg.wait_for_timeout(300)
+        await pg.click('.sections button >> text="Motores"'); await pg.wait_for_timeout(300)
+        if not await pg.locator("#pane >> text=Emulador de PS5 independiente").count():
+            problems.append("[es] PS5PCEM summary not translated")
         await pg.close()
         for vw, vh, ps4 in [(1366, 800, False), (1024, 640, False), (1920, 1080, False), (1366, 800, True)]:
             pg = await b.new_page(viewport={"width": vw, "height": vh})
@@ -84,7 +91,14 @@ async def main():
                 await pg.click(f'.sections button >> text="{name}"'); await pg.wait_for_timeout(150)
                 for sw in (await pg.locator("#pane .field:not(.disabled) .stepper button").all())[:2]:
                     await sw.click()
-            await pg.click('.sections button >> text=\"Engines\"'); await pg.locator("#pane >> text=Update").first.click(); await pg.wait_for_timeout(1700)
+            await pg.click('.sections button >> text=\"Engines\"')
+            # PS5PCEM has a card and is the second engine of the automatic order
+            if not await pg.locator("#pane .engine-card >> text=PS5PCEM").count():
+                problems.append(f"[{vw}x{vh}] PS5PCEM engine card missing")
+            order = [t.strip() for t in await pg.locator("#pane .ctl.order .pill").all_inner_texts()]
+            if len(order) < 2 or "PS5PCEM" not in order[1]:
+                problems.append(f"[{vw}x{vh}] PS5 order is {order}")
+            await pg.locator("#pane >> text=Update").first.click(); await pg.wait_for_timeout(1700)
             await pg.click('.sections button >> text=\"Appearance\"'); await pg.locator(".sw").nth(2).click(); await pg.click("#pane >> text=Play"); await pg.wait_for_timeout(500); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(700)
             # developer
             step("developer"); await pg.click("#tab-dev"); await pg.wait_for_timeout(300)

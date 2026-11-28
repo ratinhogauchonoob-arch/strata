@@ -6,6 +6,6 @@ contact_links:
   - name: Guide & troubleshooting
     url: https://strata.gbxstudios.com/guide
     about: Every setting explained, plus common exit codes and fixes.
-  - name: A game does not run
-    url: https://github.com/KytyPS5/KytyPS5
-    about: Game compatibility comes from the KytyPS5 engine — check its compatibility list.
+  - name: Which games run?
+    url: https://strata.gbxstudios.com/compatibility
+    about: Games other players already ran in Strata. To add yours, use "Game test" above.

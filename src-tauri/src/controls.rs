@@ -1,5 +1,5 @@
 //! Keyboard and mouse controls. Strata keeps one binding table and writes it in the format
-//! each engine reads. Engines with fixed controls (KytyPS5, SharpEmu) are left alone.
+//! each engine reads. Engines with fixed controls (KytyPS5, PS5PCEM, SharpEmu) are left alone.
 
 use crate::engines::{self, Kind};
 use crate::settings::ControlSettings;
@@ -193,7 +193,7 @@ pub fn write_for(kind: Kind, c: &ControlSettings, data: &Path, title_id: &str, g
             (engines::root_dir(data, "shadps4").join("user").join("input_config").join(format!("{id}.ini")), shadps4_ini(c))
         }
         Kind::AnyPs5 => (anyps5_file(data, game_key), anyps5_ini(c)),
-        Kind::Kyty | Kind::SharpEmu => return Ok(None),
+        Kind::Kyty | Kind::SharpEmu | Kind::Ps5Pcem => return Ok(None),
     };
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;

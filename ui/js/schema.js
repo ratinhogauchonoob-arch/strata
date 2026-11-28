@@ -17,15 +17,15 @@ export const SECTIONS = [
     id: "display", group: "Engine", title: "Display", perGame: true,
     lead: "Window size and how frames reach the screen.",
     fields: [
-      { key: "emu.resolution", type: "select", label: "Resolution", options: RES, tag: "fps-down", help: "Window and output size for KytyPS5 and SharpEmu. Higher sizes look sharper but cost performance. 1280×720 is the safest on laptops." },
+      { key: "emu.resolution", type: "select", label: "Resolution", options: RES, tag: "fps-down", help: "Window and output size for KytyPS5 and SharpEmu (PS5PCEM rounds it to 1080p, 1440p or 4K). Higher sizes look sharper but cost performance. 1280×720 is the safest on laptops." },
       { key: "emu.present_mode", type: "select", label: "Presentation", options: [["Mailbox", "Mailbox — smooth, no tearing"], ["Immediate", "Immediate — fastest, may tear"], ["Fifo", "Fifo — locked to refresh rate"]], help: "Immediate gives the most frames; Fifo adds input delay." },
       { key: "emu.gpu_index", type: "gpu", label: "Graphics card", help: "On laptops pick the dedicated GPU, never the integrated one." },
-      { key: "emu.fullscreen", type: "toggle", label: "Fullscreen", help: "Borderless fullscreen on the current monitor." },
+      { key: "emu.fullscreen", type: "toggle", label: "Fullscreen", help: "Borderless fullscreen on the current monitor. PS5PCEM always opens in a window for now." },
       { key: "emu.stretch", type: "toggle", label: "Stretch to window", help: "Fill the window instead of keeping the aspect ratio." },
       { key: "emu.hdr", type: "toggle", label: "HDR output", help: "Only for HDR monitors with HDR enabled in Windows." },
       { key: "emu.hide_cursor", type: "toggle", label: "Hide mouse cursor", help: "Hides the cursor after 2 seconds without movement." },
       { key: "emu.vblank_frequency", type: "refresh", label: "Virtual refresh rate", tag: "risk", help: "Auto matches the monitor Strata is on (144 Hz, 280 Hz…). If a game runs too fast, set this game to 60 Hz." },
-      { key: "emu.perf_overlay", type: "toggle", label: "Performance overlay", help: "KytyPS5: FPS, frame time and memory (F2 toggles it). In shadPS4 and AnyPS5 press F10 while playing." },
+      { key: "emu.perf_overlay", type: "toggle", label: "Performance overlay", help: "KytyPS5: FPS, frame time and memory (F2 toggles it). In shadPS4 and AnyPS5 press F10 while playing. PS5PCEM shows the FPS in its window title." },
     ],
   },
   {
@@ -83,7 +83,7 @@ export const SECTIONS = [
     ],
   },
   { id: "library", group: "Launcher", title: "Library", custom: "library", perGame: false, lead: "Folders Strata watches for games. Each game is a folder with eboot.bin inside, or a .zar archive." },
-  { id: "engine", group: "Launcher", title: "Engines", custom: "engine", perGame: true, lead: "Strata runs games through open-source engines (all GPL-2.0), downloaded from their official GitHub releases. If one engine cannot run a game, Strata tries the next." },
+  { id: "engine", group: "Launcher", title: "Engines", custom: "engine", perGame: true, lead: "Strata runs games through open-source engines (GPL-2.0 and GPL-3.0), downloaded from their official GitHub releases. If one engine cannot run a game, Strata tries the next." },
   { id: "community", group: "Launcher", title: "Community", custom: "community", perGame: false, lead: "Share results with other players and show what you play. Everything here is off unless you turn it on." },
   { id: "backups", group: "Launcher", title: "Saves & backups", custom: "backups", perGame: true, lead: "Copies game saves (and, if you want, shader caches) into one file you can put back later." },
   {

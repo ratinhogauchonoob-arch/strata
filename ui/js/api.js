@@ -80,6 +80,7 @@ const demoGames = [
 }));
 const mEngines = {
   kyty: { name: "KytyPS5", repo: "KytyPS5/KytyPS5", platforms: ["ps5"], archives: true, summary: "PS5 translation layer. Goes in-game in many titles. Uses every setting in Strata.", path: "C:/Strata/data/engine/KytyPS5-Windows-x64/kyty_emulator.exe" },
+  ps5pcem: { name: "PS5PCEM", repo: "iStark/PS5PCEM", platforms: ["ps5"], archives: true, summary: "Independent PS5 emulator with its own code. Runs some games the others cannot. Opens in a window for now.", path: "C:/Strata/data/engines/ps5pcem/bin/PS5PCEM-0.3.6-windows-x64-portable/PS5PCEM-0.3.6-windows-x64-portable/game-run.exe" },
   sharpemu: { name: "SharpEmu", repo: "sharpemu/sharpemu", platforms: ["ps5", "ps4"], archives: true, summary: "PS5 emulator written in C#, with an experimental PS4 mode.", path: null },
   anyps5: { name: "AnyPS5", repo: "boykopovar/AnyPS5", platforms: ["ps5"], archives: false, summary: "Converts the game into a native program once, then runs it. Very early.", path: null },
   shadps4: { name: "shadPS4", repo: "shadps4-emu/shadPS4", platforms: ["ps4"], archives: false, summary: "The most mature PS4 emulator. Hundreds of games are playable.", path: null },
@@ -96,7 +97,7 @@ let mset = null;
 function defaults() {
   return {
     version: 2, first_run: true, engine_path: "",
-    engines: { order_ps5: ["kyty", "sharpemu", "anyps5"], order_ps4: ["shadps4", "sharpemu"], auto_fallback: true, fail_seconds: 20, paths: {}, skip_ps4: false },
+    engines: { order_ps5: ["kyty", "ps5pcem", "sharpemu", "anyps5"], order_ps4: ["shadps4", "sharpemu"], auto_fallback: true, fail_seconds: 20, paths: {}, skip_ps4: false },
     controls: { enabled: false, keys: { ...MKEYS }, swap_cross_circle: false, deadzone: 8 },
     pkg_install_folder: "",
     community: { share: false, use_results: true, asked: false, discord: true }, library_folders: ["C:/Strata/data/Games", "D:/Games"],

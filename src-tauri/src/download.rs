@@ -309,6 +309,26 @@ mod tests {
     }
 
     #[test]
+    fn ps5pcem_takes_the_portable_zip() {
+        // Asset names of PS5PCEM 0.3.6 (github.com/iStark/PS5PCEM/releases).
+        let list: serde_json::Value = serde_json::from_str(
+            r#"[{"tag_name":"v0.3.6","draft":false,"prerelease":false,"assets":[
+                {"name":"PS5PCEM-0.3.6-windows-x64-setup.exe","browser_download_url":"setup","size":1},
+                {"name":"PS5PCEM-0.3.6-windows-x64-portable.zip","browser_download_url":"zip","size":2},
+                {"name":"ps5pcem_0.3.6_amd64.deb","browser_download_url":"deb","size":3},
+                {"name":"PS5PCEM-0.3.6-x86_64.AppImage","browser_download_url":"appimage","size":4},
+                {"name":"SHA256SUMS.txt","browser_download_url":"sums","size":5}]}]"#,
+        )
+        .unwrap();
+        let picked = pick_release(&list).map(|(tag, (_, url, _))| (tag, url));
+        if cfg!(windows) {
+            assert_eq!(picked, Some(("v0.3.6".to_string(), "zip".to_string())));
+        } else {
+            assert_eq!(picked, None, "no Linux zip: the player can still point Strata at an installed copy");
+        }
+    }
+
+    #[test]
     fn anyps5_takes_the_converter_and_the_libraries() {
         let list: serde_json::Value = serde_json::from_str(
             r#"[{"tag_name":"v0.1.2","draft":false,"prerelease":false,"assets":[

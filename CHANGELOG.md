@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.2 Beta — unreleased
+- **New engine: PS5PCEM** ([iStark/PS5PCEM](https://github.com/iStark/PS5PCEM), GPL-3.0). An independent PS5 emulator with its own code, so it can run games the other engines cannot. Settings → Engines → Download, or "Get the rest" in setup.
+- **Engine order for new games:** KytyPS5 → PS5PCEM → SharpEmu → AnyPS5. If KytyPS5 closes or crashes, PS5PCEM tries next. Your saved order gets PS5PCEM right after KytyPS5, and a game that already worked keeps opening in the engine that ran it.
+- PS5PCEM uses Strata's **Resolution** (rounded to 1080p, 1440p or 4K) and **Performance overlay** (FPS in its window title). It has no fullscreen yet, so it always opens in a window.
+- PS5PCEM keeps its saves and shader cache in `data/engines/ps5pcem/user`, so updating it never touches them.
+- **Why an engine stopped** also reads PS5PCEM's messages, and the functions it is missing go into the smart engine choice like the other engines' do.
+- If an engine starts without a game window (for example PS5PCEM when Vulkan is not available), Strata closes it and tries the next engine instead of leaving an invisible game running.
+- Engine descriptions in Settings → Engines are translated to Spanish and Portuguese, and so is the "closed after N s (reason) — trying …" message.
+
 ## 0.10.1 Beta — 2026-11-25
 - **Español y Português:** the interface speaks Spanish and Portuguese (Settings → Appearance → Language; Automatic follows Windows).
 - **Update notice:** Strata checks its GitHub releases at start and shows “Update” at the top when a new version is out (Settings → Appearance to turn it off).

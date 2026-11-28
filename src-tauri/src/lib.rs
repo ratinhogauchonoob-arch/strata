@@ -873,7 +873,7 @@ fn on_engine_exit(app: AppHandle, a: Attempt, x: engine::ExitInfo) {
     }
     if failed && a.idx + 1 < a.chain.len() {
         let next_name = engine_name(&a.chain[a.idx + 1]);
-        let why = if x.skip {
+        let why = if x.skip && !x.findings.give_up {
             "skipped".to_string()
         } else if x.findings.reason.is_empty() {
             format!("closed after {} s", x.seconds)

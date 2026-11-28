@@ -1,0 +1,77 @@
+name: Game test
+description: Tested a game in Strata? Tell everyone how it ran on your PC — it works or not, both help.
+title: "[Game test] "
+labels: ["game-test"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing! Every result helps, including games that do **not** start.
+        Only test games you dumped yourself from your own console. Do **not** attach or link game files, keys or firmware.
+        Tip: turn on **Settings → Community → Share test results** and Strata also sends the result to the [compatibility list](https://strata.gbxstudios.com/compatibility) by itself.
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      placeholder: "Minecraft"
+    validations:
+      required: true
+  - type: input
+    id: title_id
+    attributes:
+      label: Title ID and version
+      description: Shown on the game's page in Strata.
+      placeholder: "PPSA17221 · 01.000"
+  - type: dropdown
+    id: result
+    attributes:
+      label: How far did it get?
+      options:
+        - Playable (can play normally)
+        - In-game (gameplay works, with problems)
+        - Menus (reaches the menu, not gameplay)
+        - Starts (logo or loading, then stops)
+        - Does not start
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Engine
+      options:
+        - KytyPS5
+        - PS5PCEM
+        - SharpEmu
+        - AnyPS5
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: fps
+    attributes:
+      label: FPS
+      placeholder: "around 60 in gameplay, 30 in the menu"
+  - type: input
+    id: pc
+    attributes:
+      label: Your PC (CPU, GPU, RAM)
+      placeholder: "i5-12450H · RTX 4050 Laptop · 16 GB"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Strata version
+      placeholder: "0.10.2"
+  - type: dropdown
+    id: players
+    attributes:
+      label: Tested with
+      options:
+        - 1 player
+        - 2 or more controllers (local multiplayer)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Glitches, crashes, settings that helped, the reason Strata showed when it closed. Screenshots or a short video are welcome.

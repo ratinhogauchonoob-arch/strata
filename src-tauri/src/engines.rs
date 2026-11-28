@@ -1,5 +1,6 @@
-//! The engines Strata can drive. Each one is a separate open-source project (all GPL-2.0),
-//! downloaded from its own GitHub releases and started through its command line.
+//! The engines Strata can drive. Each one is a separate open-source project (GPL-2.0, and
+//! GPL-3.0 for PS5PCEM), downloaded from its own GitHub releases and started through its
+//! command line.
 //!
 //! To add an engine: add an entry to `ENGINES`, a match arm in `plan()`, and (if it keeps
 //! saves or controls somewhere) arms in `user_dirs()` and `controls::write_for()`.
@@ -35,6 +36,7 @@ impl Platform {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Kyty,
+    Ps5Pcem,
     SharpEmu,
     AnyPs5,
     ShadPs4,
@@ -65,6 +67,17 @@ pub const ENGINES: &[EngineDef] = &[
         exe_names: &["kyty_emulator.exe", "kyty_emulator"],
         summary: "PS5 translation layer. Goes in-game in many titles. Uses every setting in Strata.",
         kind: Kind::Kyty,
+    },
+    EngineDef {
+        id: "ps5pcem",
+        name: "PS5PCEM",
+        repo: "iStark/PS5PCEM",
+        platforms: &[Platform::Ps5],
+        archives: true,
+        // game-run runs the game; ps5pcem.exe is only its launcher window.
+        exe_names: &["game-run.exe", "game-run"],
+        summary: "Independent PS5 emulator with its own code. Runs some games the others cannot. Opens in a window for now.",
+        kind: Kind::Ps5Pcem,
     },
     EngineDef {
         id: "sharpemu",
@@ -104,7 +117,7 @@ pub fn def(id: &str) -> Option<&'static EngineDef> {
 
 pub fn default_order(p: Platform) -> Vec<String> {
     let ids: &[&str] = match p {
-        Platform::Ps5 => &["kyty", "sharpemu", "anyps5"],
+        Platform::Ps5 => &["kyty", "ps5pcem", "sharpemu", "anyps5"],
         Platform::Ps4 => &["shadps4", "sharpemu"],
     };
     ids.iter().map(|s| s.to_string()).collect()
@@ -203,6 +216,16 @@ pub fn safe_key(s: &str) -> String {
     format!("PATH-{h:016x}")
 }
 
+/// PS5PCEM only offers 1080p, 1440p, 4K and 8K output; pick the class of Strata's resolution.
+pub fn ps5pcem_resolution(resolution: &str) -> &'static str {
+    match crate::engine::parse_resolution(resolution).map(|(_, h)| h).unwrap_or(1080) {
+        0..=1080 => "1080",
+        1081..=1440 => "1440",
+        1441..=2160 => "2160",
+        _ => "4320",
+    }
+}
+
 pub struct PlanInput<'a> {
     pub exe: &'a Path,
     pub game: &'a Game,
@@ -226,6 +249,26 @@ pub fn plan(def: &EngineDef, i: PlanInput) -> Plan {
             env: vec![],
             convert: None,
         },
+        Kind::Ps5Pcem => {
+            // A folder chosen by hand may point at the launcher; the game itself runs in game-run.
+            let launcher = i.exe.file_stem().is_some_and(|s| s.to_string_lossy().eq_ignore_ascii_case("ps5pcem"));
+            let program = if launcher { i.exe.with_file_name(if cfg!(windows) { "game-run.exe" } else { "game-run" }) } else { i.exe.to_path_buf() };
+            // Same command line as PS5PCEM's own launcher: archives as one argument, folders mounted as /app0.
+            let args = if i.game.archive { vec![eboot(i.game)] } else { vec!["--app0".to_string(), i.game.path.clone(), eboot(i.game)] };
+            let flag = |on: bool| if on { "1".to_string() } else { String::new() };
+            let env = vec![
+                // DirectX 12 is still experimental in PS5PCEM.
+                ("PS5_GRAPHICS_API".to_string(), "vulkan".to_string()),
+                ("PS5_OUTPUT_RESOLUTION".to_string(), ps5pcem_resolution(&i.emu.resolution).to_string()),
+                // PS5PCEM turns these on when they are set at all, so "off" removes them (empty value).
+                ("PS5_SHOW_FPS".to_string(), flag(i.emu.perf_overlay)),
+                ("PS5_VULKAN_VALIDATION".to_string(), flag(i.emu.vulkan_validation)),
+                ("PS5_HEADLESS".to_string(), String::new()),
+            ];
+            // Saves ("savedata/") and the pipeline cache go to the working folder: keep it outside
+            // bin/ so an update never touches them.
+            Plan { program, args, cwd: root.join("user"), env, convert: None }
+        }
         Kind::SharpEmu => {
             let mut env = vec![("SHARPEMU_USER_DIR".to_string(), root.join("user").to_string_lossy().into_owned())];
             if i.emu.perf_overlay {
@@ -293,7 +336,7 @@ pub fn plan(def: &EngineDef, i: PlanInput) -> Plan {
 pub fn user_dirs(def: &EngineDef, data: &Path, exe: Option<&Path>) -> Vec<PathBuf> {
     let mut v = Vec::new();
     match def.kind {
-        Kind::ShadPs4 | Kind::SharpEmu => {
+        Kind::ShadPs4 | Kind::SharpEmu | Kind::Ps5Pcem => {
             v.push(root_dir(data, def.id).join("user"));
             // Saves made before Strata gave shadPS4 its own folder.
             if def.kind == Kind::ShadPs4 {
@@ -376,16 +419,20 @@ mod tests {
     fn chain_respects_platform_order_and_install() {
         let all = |_: &str| true;
         let ps5 = game("ps5", false);
-        assert_eq!(chain(&ps5, &default_order(Platform::Ps5), "", "", true, &all), ["kyty", "sharpemu", "anyps5"]);
+        assert_eq!(chain(&ps5, &default_order(Platform::Ps5), "", "", true, &all), ["kyty", "ps5pcem", "sharpemu", "anyps5"]);
         let ps4 = game("ps4", false);
         assert_eq!(chain(&ps4, &default_order(Platform::Ps4), "", "", true, &all), ["shadps4", "sharpemu"]);
         // Only installed engines; last good engine goes first.
         let some = |id: &str| id != "kyty";
-        assert_eq!(chain(&ps5, &default_order(Platform::Ps5), "", "anyps5", true, &some), ["anyps5", "sharpemu"]);
+        assert_eq!(chain(&ps5, &default_order(Platform::Ps5), "", "anyps5", true, &some), ["anyps5", "ps5pcem", "sharpemu"]);
+        assert_eq!(chain(&ps5, &default_order(Platform::Ps5), "", "ps5pcem", true, &all), ["ps5pcem", "kyty", "sharpemu", "anyps5"]);
         // No fallback: one engine only.
         assert_eq!(chain(&ps5, &default_order(Platform::Ps5), "", "", false, &all), ["kyty"]);
         // Archives skip engines that cannot read them.
-        assert_eq!(chain(&game("ps5", true), &default_order(Platform::Ps5), "", "", true, &all), ["kyty", "sharpemu"]);
+        assert_eq!(chain(&game("ps5", true), &default_order(Platform::Ps5), "", "", true, &all), ["kyty", "ps5pcem", "sharpemu"]);
+        // An order saved before PS5PCEM existed still gets it (at the end).
+        let old: Vec<String> = ["kyty", "sharpemu", "anyps5"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(chain(&ps5, &old, "", "", true, &all), ["kyty", "sharpemu", "anyps5", "ps5pcem"]);
         // Forced engine, and a forced engine that does not fit the game.
         assert_eq!(chain(&ps5, &[], "sharpemu", "", true, &all), ["sharpemu"]);
         assert!(chain(&ps5, &[], "shadps4", "", true, &all).is_empty());
@@ -435,6 +482,37 @@ mod tests {
         let p = plan(def("kyty").unwrap(), PlanInput { exe: Path::new("/x/kyty_emulator"), game: &g5, emu: &e, dev: &dev, data, controls_file: None, patch_file: "" });
         assert_eq!(p.args.last().unwrap(), &eboot(&g5));
         assert!(p.args.contains(&"--fullscreen".to_string()));
+    }
+
+    #[test]
+    fn ps5pcem_plan() {
+        let data = Path::new("/d");
+        let dev = DevSettings::default();
+        let env = |p: &Plan, k: &str| p.env.iter().find(|(n, _)| n == k).map(|(_, v)| v.clone());
+        let g5 = game("ps5", false);
+        let e = EmuSettings::default();
+        let pc = def("ps5pcem").unwrap();
+        let p = plan(pc, PlanInput { exe: Path::new("/d/engines/ps5pcem/bin/x/game-run.exe"), game: &g5, emu: &e, dev: &dev, data, controls_file: None, patch_file: "" });
+        assert_eq!(p.args, ["--app0".to_string(), "D:/G".to_string(), eboot(&g5)]);
+        assert_eq!(p.cwd, Path::new("/d/engines/ps5pcem/user"), "saves stay outside bin/");
+        assert_eq!(env(&p, "PS5_GRAPHICS_API").as_deref(), Some("vulkan"));
+        assert_eq!(env(&p, "PS5_OUTPUT_RESOLUTION").as_deref(), Some("1080"), "720p asks for the smallest class");
+        assert_eq!(env(&p, "PS5_SHOW_FPS").as_deref(), Some(""), "off = removed, because any value turns it on");
+        assert_eq!(env(&p, "PS5_HEADLESS").as_deref(), Some(""));
+        // Archives go in as one argument; the overlay and 4K map to PS5PCEM's switches.
+        let ga = game("ps5", true);
+        let e4k = EmuSettings { resolution: "3840x2160".into(), perf_overlay: true, ..Default::default() };
+        let p = plan(pc, PlanInput { exe: Path::new("/x/game-run.exe"), game: &ga, emu: &e4k, dev: &dev, data, controls_file: None, patch_file: "" });
+        assert_eq!(p.args, [eboot(&ga)]);
+        assert_eq!(env(&p, "PS5_OUTPUT_RESOLUTION").as_deref(), Some("2160"));
+        assert_eq!(env(&p, "PS5_SHOW_FPS").as_deref(), Some("1"));
+        // A folder picked by hand may point at the launcher: run game-run next to it.
+        let p = plan(pc, PlanInput { exe: Path::new("/x/PS5PCEM.exe"), game: &g5, emu: &e, dev: &dev, data, controls_file: None, patch_file: "" });
+        assert_eq!(p.program.file_stem().unwrap(), "game-run");
+        assert_eq!(p.program.parent(), Some(Path::new("/x")));
+        for (res, class) in [("1920x1080", "1080"), ("2560x1440", "1440"), ("3200x1800", "2160"), ("7680x4320", "4320"), ("auto", "1080")] {
+            assert_eq!(ps5pcem_resolution(res), class, "{res}");
+        }
     }
 
     #[test]

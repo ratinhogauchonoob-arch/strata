@@ -1,12 +1,14 @@
-STRATA 0.10.1 BETA - launcher (UI propria) com os motores KytyPS5, SharpEmu e AnyPS5
+STRATA 0.10.1 BETA - launcher (UI propria) com os motores KytyPS5, PS5PCEM, SharpEmu e AnyPS5
 =========================================================
 
 O QUE E
   App novo, todo em ingles, feito com Tauri 2:
     - Rust  (src-tauri/)  -> fala com o Windows: GPU, RAM, jogos, motor, logs
     - HTML/CSS/JS (ui/)   -> a interface (sem framework, sem npm para rodar)
-  O motor que roda os jogos e o KytyPS5 (GPL-2.0). O Strata baixa ele sozinho
-  do GitHub oficial (Settings -> Engine -> Download) ou usa o que voce ja tem.
+  Os motores que rodam os jogos sao KytyPS5, PS5PCEM, SharpEmu e AnyPS5 (GPL-2.0;
+  o PS5PCEM e GPL-3.0). O Strata baixa cada um sozinho do GitHub oficial
+  (Settings -> Engines -> Download) ou usa o que voce ja tem. Ordem: Kyty primeiro,
+  se der erro tenta o PS5PCEM, depois SharpEmu e AnyPS5.
 
 GITHUB (repositorio "strata")
   atualizar_github.bat  -> envia tudo, poe descricao/site/topicos no repo e

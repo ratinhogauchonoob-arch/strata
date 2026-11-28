@@ -6,7 +6,7 @@
 
 <p align="center">
   A calm, open-source game launcher for PS5 game dumps on Windows.<br>
-  It drives three open-source engines, falls back from one to the next, tunes itself to your PC and steps aside the moment you press Play.
+  It drives four open-source engines, falls back from one to the next, tunes itself to your PC and steps aside the moment you press Play.
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@
 
 | | |
 |---|---|
-| **Three engines, one Play button** | Games run on [KytyPS5](https://github.com/KytyPS5/KytyPS5), [SharpEmu](https://github.com/sharpemu/sharpemu) or [AnyPS5](https://github.com/boykopovar/AnyPS5). If an engine crashes or closes right away, the next one starts automatically and every attempt goes to the log; the engine that worked is remembered per game. |
+| **Four engines, one Play button** | Games run on [KytyPS5](https://github.com/KytyPS5/KytyPS5), [PS5PCEM](https://github.com/iStark/PS5PCEM), [SharpEmu](https://github.com/sharpemu/sharpemu) or [AnyPS5](https://github.com/boykopovar/AnyPS5), tried in that order. If an engine crashes or closes right away, the next one starts automatically and every attempt goes to the log; the engine that worked is remembered per game. |
 | **Learns which engine fits** | Reads each game's `eboot.bin` — the system functions and libraries it needs, and whether it was made with Unreal, Unity or another engine. When an engine fails, Strata notes what was missing and uses that for every other game; after the first launch a game opens straight in the engine that worked. A per-game Compatibility page shows the chance for each engine. |
 | **Community results** | Opt-in and anonymous: test results go to the [compatibility list](https://strata.gbxstudios.com/compatibility), and everyone's results help Strata pick the engine that works. |
 | **Stats, filters and TV mode** | Time played and engine success rates, Works / Untested / Failed filters, and a big-screen mode for the couch (F9). |
@@ -88,6 +88,7 @@ A folder only counts as a game when it has `eboot.bin` **and** `sce_sys/param.js
 | Engine | Strata starts it with | Keys from Strata |
 |---|---|---|
 | KytyPS5 | full command line built from your settings | its own layout |
+| PS5PCEM | `game-run --app0 <game folder> <eboot.bin>`; resolution class and FPS counter through `PS5_*` variables. Window only for now | its own layout |
 | SharpEmu | `SharpEmu <eboot.bin>` | its own layout |
 | AnyPS5 | converts the game once, then runs the result | yes (`anyps5-input.ini`) |
 
@@ -118,7 +119,7 @@ UI preview without the app: serve `ui/` with any static server and open `index.h
 
 ```
 src-tauri/src/
-  engines.rs    the four engines: detection, command lines, fallback order
+  engines.rs    the five engines: detection, command lines, fallback order
   engine.rs     KytyPS5 command line, starting/watching an engine, exit codes
   controls.rs   one key map → shadPS4 / AnyPS5 control files
   community.rs  opt-in anonymous results to the website, community knowledge download
@@ -143,9 +144,13 @@ tests/          UI smoke test
 
 Use the **[report form on the website](https://strata.gbxstudios.com/report)** or open an issue here. Turn on *Settings → Developer*, reproduce the problem, then attach the file from *Developer → Export diagnostics*.
 
+## Help test games
+
+Nobody owns every PC and every game, so tests from players are what grow the list. Tested a game? Open a **[Game test](../../issues/new?template=game_test.yml)** — game, engine, how far it got, FPS and your PC. Games that do not start are useful too. Turning on *Settings → Community → Share test results* sends the same result to the [compatibility list](https://strata.gbxstudios.com/compatibility) automatically. Only test games you dumped from your own console, and never post game files.
+
 ## Credits & license
 
-- **[KytyPS5](https://github.com/KytyPS5/KytyPS5)** (GPL-2.0, based on [Kyty](https://github.com/InoriRus/Kyty)), **[SharpEmu](https://github.com/sharpemu/sharpemu)** (GPL-2.0) and **[AnyPS5](https://github.com/boykopovar/AnyPS5)** (GPL-2.0) — the engines that run the games. Strata downloads them from their own releases and does not change them.
+- **[KytyPS5](https://github.com/KytyPS5/KytyPS5)** (GPL-2.0, based on [Kyty](https://github.com/InoriRus/Kyty)), **[PS5PCEM](https://github.com/iStark/PS5PCEM)** (GPL-3.0-or-later), **[SharpEmu](https://github.com/sharpemu/sharpemu)** (GPL-2.0) and **[AnyPS5](https://github.com/boykopovar/AnyPS5)** (GPL-2.0) — the engines that run the games. Strata downloads them from their own releases and does not change them.
 - **[orbis-pkg / orbis-pkg-util](https://github.com/videobitva/orbis)** (MIT OR Apache-2.0, used under MIT) — PS4 package reading and extraction.
 - **[Tauri](https://tauri.app)**, **[ash](https://github.com/ash-rs/ash)**, **sysinfo**, **ureq**, **zip** and the Rust ecosystem.
 - Fonts: **Archivo** and **IBM Plex Mono** (SIL Open Font License 1.1, see `ui/fonts`).
