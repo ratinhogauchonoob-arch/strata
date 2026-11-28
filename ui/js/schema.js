@@ -95,7 +95,7 @@ export const SECTIONS = [
       { key: "ui.ui_sounds", type: "toggle", label: "Interface sounds", help: "Soft clicks when moving around." },
       { key: "ui.clock_24h", type: "toggle", label: "24-hour clock" },
       { key: "ui.tv_mode", type: "toggle", label: "TV mode", help: "Bigger text and controls for playing on a TV with a controller. F9 turns it on and off." },
-      { key: "ui.language", type: "select", label: "Language", options: [["auto", "Automatic (Windows)"], ["en", "English"], ["es", "Español"], ["pt", "Português"]], help: "Language of the Strata interface. Engines and games keep their own language." },
+      { key: "ui.language", type: "select", label: "Language", options: [["auto", "Automatic (Windows)"], ["en", "English"], ["es", "Español"], ["pt", "Português"], ["de", "Deutsch"], ["fr", "Français"], ["it", "Italiano"], ["ru", "Русский"]], help: "Language of the Strata interface. Engines and games keep their own language." },
       { key: "ui.check_updates", type: "toggle", label: "Check for updates", help: "Looks at Strata's GitHub releases at start and shows “Update” at the top when a new version is out." },
     ],
   },

@@ -1,6 +1,12 @@
 // Interface translation. The UI is written in English; this swaps the text on screen for Spanish or
 // Portuguese as it is drawn (text nodes, placeholders, titles). Game titles, paths and logs are untouched
-// because they never match an entry. To add a line: [English, Español, Português].
+// because they never match an entry. To add a line: [English, Español, Português], then the same
+// position in every lang/xx.js file (German, French, Italian, Russian).
+
+import de from "./lang/de.js";
+import fr from "./lang/fr.js";
+import it from "./lang/it.js";
+import ru from "./lang/ru.js";
 
 const T = [
   // ── navigation & common ──
@@ -527,7 +533,16 @@ const RX = [
   [/^(Three|Four) quick steps\. Everything can be changed later in Settings\.$/, "Unos pasos rápidos. Todo se puede cambiar luego en Ajustes.", "Alguns passos rápidos. Tudo pode ser mudado depois em Configurações."],
 ];
 
+// Other languages live in lang/xx.js as arrays in the same order as T, PREFIX and RX above;
+// each one becomes one more column here. To add a language: copy lang/de.js, translate, add it below.
+const EXTRA = { de, fr, it, ru };
+for (const pack of Object.values(EXTRA)) {
+  T.forEach((row, i) => row.push(pack.T[i] ?? row[0]));
+  PREFIX.forEach((row, i) => row.push(pack.P[i] ?? row[0]));
+  RX.forEach((row, i) => row.push(pack.R[i] ?? "$&"));
+}
 const LANGS = { es: 1, pt: 2 };
+Object.keys(EXTRA).forEach((k, i) => (LANGS[k] = 3 + i));
 let col = 0;
 const EXACT = new Map();
 // Game titles are never translated, even when one matches a UI word ("Control", "Home"…).
@@ -538,14 +553,14 @@ export function protect(titles) {
 }
 
 export function language() {
-  return col === 1 ? "es" : col === 2 ? "pt" : "en";
+  return Object.keys(LANGS).find((k) => LANGS[k] === col) || "en";
 }
 
 /** "auto" follows the Windows/browser language. */
 export function resolve(setting) {
   if (setting && setting !== "auto") return LANGS[setting] ? setting : "en";
   const n = (navigator.languages?.[0] || navigator.language || "en").toLowerCase();
-  return n.startsWith("es") ? "es" : n.startsWith("pt") ? "pt" : "en";
+  return Object.keys(LANGS).find((k) => n.startsWith(k)) || "en";
 }
 
 export function tr(text) {

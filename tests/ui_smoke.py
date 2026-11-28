@@ -28,6 +28,17 @@ async def main():
         if not await pg.locator("#pane >> text=Emulador de PS5 independiente").count():
             problems.append("[es] PS5PCEM summary not translated")
         await pg.close()
+        # German, French, Italian and Russian come from ui/js/lang/*.js
+        for code, lib, engines in [("de", "Bibliothek", "Engines"), ("fr", "Bibliothèque", "Moteurs"), ("it", "Libreria", "Motori"), ("ru", "Библиотека", "Движки")]:
+            pg = await b.new_page(viewport={"width": 1366, "height": 800})
+            pg.on("pageerror", lambda e, c=code: problems.append(f"[{c}] page error: {e}"))
+            await pg.goto(f"http://localhost:8765/index.html?lang={code}")
+            await pg.wait_for_timeout(3000)
+            if (await pg.locator("#tab-library").inner_text()).strip() != lib:
+                problems.append(f"[{code}] Library tab not translated")
+            if await pg.evaluate("document.documentElement.lang") != code:
+                problems.append(f"[{code}] html lang not set")
+            await pg.close()
         for vw, vh, ps4 in [(1366, 800, False), (1024, 640, False), (1920, 1080, False), (1366, 800, True)]:
             pg = await b.new_page(viewport={"width": vw, "height": vh})
             pg.on("pageerror", lambda e: problems.append(f"[{vw}x{vh}] page error: {e}"))

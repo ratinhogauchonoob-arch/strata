@@ -379,7 +379,7 @@ impl Settings {
     /// Clamp values a hand-edited file could break.
     pub fn sanitize(&mut self) {
         self.version = SETTINGS_VERSION;
-        if !["auto", "en", "es", "pt"].contains(&self.ui.language.as_str()) {
+        if !["auto", "en", "es", "pt", "de", "fr", "it", "ru"].contains(&self.ui.language.as_str()) {
             self.ui.language = "auto".into();
         }
         if !["auto", "normal", "above_normal", "high"].contains(&self.perf.priority.as_str()) {
