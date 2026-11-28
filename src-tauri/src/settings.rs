@@ -200,6 +200,8 @@ pub struct EngineSettings {
     pub paths: BTreeMap<String, String>,
     /// The user said they do not play PS4 games (setup skipped the PS4 engine).
     pub skip_ps4: bool,
+    /// With internet, look for newer engines at start and switch to them by itself.
+    pub auto_update: bool,
 }
 
 impl Default for EngineSettings {
@@ -211,6 +213,7 @@ impl Default for EngineSettings {
             fail_seconds: 20,
             paths: BTreeMap::new(),
             skip_ps4: false,
+            auto_update: true,
         }
     }
 }

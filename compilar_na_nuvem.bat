@@ -48,11 +48,11 @@ git push builds HEAD:main --force || goto :erro
 echo Esperando o GitHub comecar...
 timeout /t 15 >nul
 set "RUN="
-for /f "usebackq delims=" %%R in (`gh run list -R "!REPO!" -w build.yml -L 1 --json databaseId -q ".[0].databaseId"`) do set "RUN=%%R"
+for /f "usebackq delims=" %%R in (`gh run list -R "!REPO!" -w build.yml -b main -L 1 --json databaseId -q ".[0].databaseId"`) do set "RUN=%%R"
 if not defined RUN (
   gh workflow run build.yml -R "!REPO!" --ref main
   timeout /t 15 >nul
-  for /f "usebackq delims=" %%R in (`gh run list -R "!REPO!" -w build.yml -L 1 --json databaseId -q ".[0].databaseId"`) do set "RUN=%%R"
+  for /f "usebackq delims=" %%R in (`gh run list -R "!REPO!" -w build.yml -b main -L 1 --json databaseId -q ".[0].databaseId"`) do set "RUN=%%R"
 )
 if not defined RUN (echo [ERRO] O build nao comecou. Veja https://github.com/!REPO!/actions & pause & exit /b 1)
 
@@ -65,8 +65,11 @@ if errorlevel 1 (
   pause & exit /b 1
 )
 
+rem O build fica guardado como release build-N (com os motores dentro): baixa de la.
 if exist "%~dp0Strata-pronto" rmdir /s /q "%~dp0Strata-pronto"
-gh run download !RUN! -R "!REPO!" -n Strata-Windows -D "%~dp0Strata-pronto" || goto :erro
+for /f "usebackq delims=" %%N in (`gh run view !RUN! -R "!REPO!" --json number -q .number`) do set "NUM=%%N"
+gh release download "build-!NUM!" -R "!REPO!" -p "*-portable.zip" -p "*-setup.exe" -D "%~dp0Strata-pronto" || goto :erro
+for %%Z in ("%~dp0Strata-pronto\*-portable.zip") do tar -xf "%%Z" -C "%~dp0Strata-pronto" || goto :erro
 echo.
 echo ============================================================
 echo  PRONTO!  Strata-pronto\Strata\Strata.exe  (versao portatil)

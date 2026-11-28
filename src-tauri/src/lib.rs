@@ -69,6 +69,74 @@ impl AppState {
     }
 }
 
+/// With internet: for every engine, if its newest release is not the one Strata uses, download it
+/// into the data folder (newer than the copy inside Strata, so it wins). Silent: no internet or any
+/// error just keeps the engine Strata already has. Runs once per start, in the background.
+fn update_engines(app: AppHandle, data: PathBuf, s: Settings) {
+    std::thread::spawn(move || {
+        for def in engines::ENGINES.iter().filter(|d| PS4_ENABLED || d.platforms.contains(&engines::Platform::Ps5)) {
+            // A folder picked by hand is the user's choice: leave it alone.
+            if !s.engine_path(def.id).trim().is_empty() {
+                continue;
+            }
+            let current = engines::find(def, "", &data);
+            let current_name = current.as_ref().and_then(|p| engines::release_folder(def, &data, p));
+            let latest = match download::latest_folder(def) {
+                Ok(n) => n,
+                Err(e) => {
+                    logs::debug("update", &format!("{}: no update check ({e})", engines::display_name(def)));
+                    continue;
+                }
+            };
+            if current_name.as_deref() == Some(latest.as_str()) {
+                continue;
+            }
+            logs::info("update", &format!("{}: getting {latest} (was {})", engines::display_name(def), current_name.as_deref().unwrap_or("none")));
+            let app2 = app.clone();
+            match download::download_latest(def, &data, &move |p| {
+                let _ = app2.emit("engine-download", &p);
+            }) {
+                Ok(dest) => {
+                    // KytyPS5 and Strata Engine keep saves next to their program (_SaveData, …).
+                    if def.kind == engines::Kind::Kyty {
+                        if let Some(old) = current.as_ref().and_then(|p| p.parent()) {
+                            carry_user_folders(old, &dest);
+                        }
+                    }
+                    logs::info("update", &format!("{} updated to {latest}", engines::display_name(def)));
+                    let _ = app.emit("engine-status", serde_json::json!({ "message": format!("{} updated.", engines::display_name(def)) }));
+                }
+                Err(e) => logs::warn("update", &format!("{}: update skipped ({e})", engines::display_name(def))),
+            }
+        }
+    });
+}
+
+/// Copies the engine's own data folders (names starting with "_", like _SaveData) from the old
+/// release folder into the new one, so saves follow an update. Never overwrites anything.
+fn carry_user_folders(old: &std::path::Path, new: &std::path::Path) {
+    fn copy(from: &std::path::Path, to: &std::path::Path) {
+        let _ = std::fs::create_dir_all(to);
+        if let Ok(rd) = std::fs::read_dir(from) {
+            for e in rd.flatten() {
+                let dst = to.join(e.file_name());
+                if e.path().is_dir() {
+                    copy(&e.path(), &dst);
+                } else if !dst.exists() {
+                    let _ = std::fs::copy(e.path(), &dst);
+                }
+            }
+        }
+    }
+    if let Ok(rd) = std::fs::read_dir(old) {
+        for e in rd.flatten() {
+            if e.path().is_dir() && e.file_name().to_string_lossy().starts_with('_') {
+                copy(&e.path(), &new.join(e.file_name()));
+            }
+        }
+    }
+}
+
 #[derive(Serialize)]
 struct Bootstrap {
     app: &'static str,
@@ -83,6 +151,8 @@ struct Bootstrap {
     ps4: bool,
     /// Only in builds from the private strata-builds repo.
     test_build: Option<TestBuild>,
+    /// Kyty's slot runs Strata Engine (cloud builds).
+    strata_engine: bool,
 }
 
 #[derive(Serialize)]
@@ -134,6 +204,7 @@ fn bootstrap(state: State<AppState>) -> Bootstrap {
         running: state.running.lock().unwrap().as_ref().map(|r| r.info.clone()),
         ps4: PS4_ENABLED,
         test_build: test_build(&s),
+        strata_engine: engines::strata_engine(),
     }
 }
 
@@ -1328,6 +1399,9 @@ pub fn run() {
             logs::init(&data, Some(app.handle().clone()), &settings.dev.log_level);
             if settings.community.use_results {
                 community::refresh(data.clone());
+            }
+            if settings.engines.auto_update {
+                update_engines(app.handle().clone(), data.clone(), settings.clone());
             }
             Ok(())
         })

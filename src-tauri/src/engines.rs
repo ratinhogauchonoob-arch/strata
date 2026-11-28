@@ -111,7 +111,7 @@ pub const ENGINES: &[EngineDef] = &[
     },
 ];
 
-/// Test builds only: the "kyty" slot runs Strata Engine, our KytyPS5 fork. Same program and
+/// Builds made in the cloud: the "kyty" slot runs Strata Engine, our KytyPS5 fork. Same program and
 /// command line, so everything Strata does for KytyPS5 applies; only where it comes from changes.
 pub fn strata_engine() -> bool {
     crate::testers::engine_repo().is_some()
@@ -133,15 +133,29 @@ pub fn display_name(d: &EngineDef) -> &'static str {
     }
 }
 
-/// Strata Engine releases live in data/engine/strata/StrataEngine-<build>-windows-x64.
+/// Engines that come inside Strata (zip and installer) sit next to Strata.exe with the same layout
+/// as the data folder: engine/strata/…, engine/<KytyPS5 release>, engines/<id>/bin/<release>.
+/// They work without internet; newer downloads go to the data folder and win over them.
+pub fn bundle_root() -> Option<PathBuf> {
+    std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf))
+}
+
+/// Strata Engine builds live in .../engine/strata/StrataEngine-<build>-windows-x64.
 pub fn strata_engine_dir(data: &Path) -> PathBuf {
     data.join("engine").join("strata")
 }
 
-/// The newest Strata Engine build that is unpacked (by build number, not by name).
+/// The newest Strata Engine build that is unpacked (by build number, not by name): the one
+/// inside the test build (<Strata>/engine/strata) or one in Strata's data folder.
 fn newest_strata_engine(def: &EngineDef, data: &Path) -> Option<PathBuf> {
-    let rd = std::fs::read_dir(strata_engine_dir(data)).ok()?;
-    let mut dirs: Vec<(u64, PathBuf)> = rd
+    let mut places = vec![strata_engine_dir(data)];
+    if let Some(dir) = bundle_root() {
+        places.push(strata_engine_dir(&dir));
+    }
+    let mut dirs: Vec<(u64, PathBuf)> = places
+        .iter()
+        .filter_map(|p| std::fs::read_dir(p).ok())
+        .flatten()
         .flatten()
         .map(|e| e.path())
         .filter(|p| p.is_dir())
@@ -153,6 +167,25 @@ fn newest_strata_engine(def: &EngineDef, data: &Path) -> Option<PathBuf> {
         .collect();
     dirs.sort();
     dirs.into_iter().rev().find_map(|(_, d)| search(def, &d, 2))
+}
+
+/// Name of the release folder an engine's program sits in ("PS5PCEM-0.3.6-windows-x64-portable"),
+/// for the folders Strata manages (data and the copy inside Strata). None for a hand-picked path.
+pub fn release_folder(def: &EngineDef, data: &Path, exe: &Path) -> Option<String> {
+    let mut bases = vec![bin_dir(data, def.id)];
+    if let Some(r) = bundle_root() {
+        bases.push(bin_dir(&r, def.id));
+    }
+    if def.kind == Kind::Kyty {
+        bases.push(data.join("engine"));
+        bases.extend(bundle_root().map(|r| r.join("engine")));
+    }
+    bases.iter().find_map(|b| exe.strip_prefix(b).ok()?.components().next().map(|c| c.as_os_str().to_string_lossy().into_owned()))
+}
+
+/// The engine's program inside one unpacked release folder, if it is there.
+pub fn search_release(def: &EngineDef, dir: &Path) -> Option<PathBuf> {
+    search(def, dir, 3)
 }
 
 pub fn def(id: &str) -> Option<&'static EngineDef> {
@@ -228,7 +261,7 @@ pub fn find(def: &EngineDef, configured: &str, data: &Path) -> Option<PathBuf> {
         }
         return crate::engine::find_engine("", data);
     }
-    search(def, &bin_dir(data, def.id), 3)
+    search(def, &bin_dir(data, def.id), 3).or_else(|| bundle_root().and_then(|r| search(def, &bin_dir(&r, def.id), 3)))
 }
 
 pub fn supports(def: &EngineDef, game: &Game) -> bool {
@@ -446,6 +479,18 @@ pub fn attempt_failed(code: Option<i32>, seconds: u64, fail_seconds: u32, stoppe
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn release_folder_names() {
+        let data = std::path::Path::new("/d");
+        let pc = def("ps5pcem").unwrap();
+        let exe = data.join("engines/ps5pcem/bin/PS5PCEM-0.3.6-windows-x64-portable/bin/game-run.exe");
+        assert_eq!(release_folder(pc, data, &exe).as_deref(), Some("PS5PCEM-0.3.6-windows-x64-portable"));
+        let k = def("kyty").unwrap();
+        assert_eq!(release_folder(k, data, &data.join("engine/KytyPS5-2026-11-26-b3d8c04-Windows-x64/kyty_emulator.exe")).as_deref(), Some("KytyPS5-2026-11-26-b3d8c04-Windows-x64"));
+        assert_eq!(release_folder(pc, data, std::path::Path::new("/elsewhere/game-run.exe")), None);
+    }
+
     use super::*;
 
     fn game(platform: &str, archive: bool) -> Game {

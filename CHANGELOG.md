@@ -3,7 +3,9 @@
 ## 0.10.2 Beta — unreleased
 - **New interface languages: Deutsch, Français, Italiano and Русский.** Settings → Appearance → Language, or Automatic picks them from the Windows language. Engines and games keep their own language.
 - **Changing the interface language restarts Strata** (with the boot animation) straight into the new language, and the **console language follows it**, so games open in the same language (Русский → Russian, Português → Portuguese (Brazil), Español → Spanish (Latin America)…). It can still be changed by hand in Settings → System.
-- Private test builds run **Strata Engine** (our KytyPS5 fork) in KytyPS5's place: it downloads by itself from its own releases and shows as "Strata Engine". Public builds keep the official KytyPS5.
+- **Everything inside, works without internet.** Strata now comes with its engines inside (zip and installer): **Strata Engine** (our KytyPS5 fork, in `engine/strata-engine`) in KytyPS5's place, plus PS5PCEM, SharpEmu and AnyPS5. No download is needed to play.
+- **Engines update by themselves.** With internet, Strata gets newer engines when it starts and switches to them; without internet, or if a download fails, it keeps the ones it has, with no error. Saves of KytyPS5/Strata Engine move along. Settings → Engines → "Update engines automatically".
+- Strata Engine is built in the cloud only when its code changes, and its code ships with Strata (GPL-2.0).
 - Private test builds (from the `strata-builds` repo) can ask for a **tester code** and have a **Report a bug** button that saves diagnostics and opens a pre-filled GitHub issue. Public builds are unchanged.
 - Developer → Export diagnostics now includes what each engine did with each game (no file paths), and folders under your Windows user show as `%USERPROFILE%`, so your user name is never in a report.
 - The console language list (Settings → System) now shows its names in the interface language, so it no longer reads "Russian" in English in a Portuguese interface.

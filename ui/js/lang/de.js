@@ -128,6 +128,8 @@ export default {
     "Zusatzinhalte neben diesem Spiel installiert.", "Konsole", "Datei", "Still", "Archiv",
     // 445 test builds
     "Fehlerbericht für diesen Test-Build senden", "Fehler melden", "Diagnose gespeichert. Zieh die Datei in die GitHub-Seite, die sich gerade geöffnet hat.", "Test-Build", "Dieser Build ist nur für Tester. Gib den Code ein, den du dazu bekommen hast.", "Entsperren", "Dieser Code funktioniert nicht. Frag die Person, die dir den Build geschickt hat.", "Dieser Test-Build braucht einen Tester-Code.",
+    // engines inside Strata
+    "Engines automatisch aktualisieren", "Strata bringt seine Engines mit und läuft ohne Internet. Mit Internet holt es beim Start von selbst neuere Engines. Deine Spielstände kommen mit.",
   ],
   P: [
     "Bereits installiert: ", "Angewendet: ", "Backup gespeichert: ", "Fehler: ", "Fehlt: ", "Gespielt ", "Lief mit ", "Gespeichert ", "Zuletzt ", "Version ",

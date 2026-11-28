@@ -97,7 +97,7 @@ let mset = null;
 function defaults() {
   return {
     version: 2, first_run: true, engine_path: "",
-    engines: { order_ps5: ["kyty", "ps5pcem", "sharpemu", "anyps5"], order_ps4: ["shadps4", "sharpemu"], auto_fallback: true, fail_seconds: 20, paths: {}, skip_ps4: false },
+    engines: { order_ps5: ["kyty", "ps5pcem", "sharpemu", "anyps5"], order_ps4: ["shadps4", "sharpemu"], auto_fallback: true, auto_update: true, fail_seconds: 20, paths: {}, skip_ps4: false },
     controls: { enabled: false, keys: { ...MKEYS }, swap_cross_circle: false, deadzone: 8 },
     pkg_install_folder: "",
     community: { share: false, use_results: true, asked: false, discord: true }, library_folders: ["C:/Strata/data/Games", "D:/Games"],

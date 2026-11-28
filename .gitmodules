@@ -1,0 +1,47 @@
+[submodule "engine/strata-engine/3rdparty/LibAtrac9"]
+	path = engine/strata-engine/3rdparty/LibAtrac9
+	url = https://github.com/shadps4-emu/ext-LibAtrac9.git
+[submodule "engine/strata-engine/3rdparty/SDL3"]
+	path = engine/strata-engine/3rdparty/SDL3
+	url = https://github.com/libsdl-org/SDL.git
+	branch = release-3.4.x
+[submodule "engine/strata-engine/3rdparty/SPIRV-Headers"]
+	path = engine/strata-engine/3rdparty/SPIRV-Headers
+	url = https://github.com/KhronosGroup/SPIRV-Headers.git
+[submodule "engine/strata-engine/3rdparty/SPIRV-Tools"]
+	path = engine/strata-engine/3rdparty/SPIRV-Tools
+	url = https://github.com/KhronosGroup/SPIRV-Tools.git
+[submodule "engine/strata-engine/3rdparty/Vulkan-Headers"]
+	path = engine/strata-engine/3rdparty/Vulkan-Headers
+	url = https://github.com/KhronosGroup/Vulkan-Headers.git
+[submodule "engine/strata-engine/3rdparty/VulkanMemoryAllocator"]
+	path = engine/strata-engine/3rdparty/VulkanMemoryAllocator
+	url = https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git
+[submodule "engine/strata-engine/3rdparty/ffmpeg-core"]
+	path = engine/strata-engine/3rdparty/ffmpeg-core
+	url = https://github.com/KytyPS5/ext-ffmpeg-core.git
+	shallow = true
+[submodule "engine/strata-engine/3rdparty/fmt"]
+	path = engine/strata-engine/3rdparty/fmt
+	url = https://github.com/fmtlib/fmt.git
+[submodule "engine/strata-engine/3rdparty/imgui"]
+	path = engine/strata-engine/3rdparty/imgui
+	url = https://github.com/ocornut/imgui.git
+[submodule "engine/strata-engine/3rdparty/magic_enum"]
+	path = engine/strata-engine/3rdparty/magic_enum
+	url = https://github.com/Neargye/magic_enum.git
+[submodule "engine/strata-engine/3rdparty/nlohmann_json"]
+	path = engine/strata-engine/3rdparty/nlohmann_json
+	url = https://github.com/nlohmann/json.git
+[submodule "engine/strata-engine/3rdparty/openal-soft"]
+	path = engine/strata-engine/3rdparty/openal-soft
+	url = https://github.com/kcat/openal-soft.git
+[submodule "engine/strata-engine/3rdparty/spdlog"]
+	path = engine/strata-engine/3rdparty/spdlog
+	url = https://github.com/gabime/spdlog.git
+[submodule "engine/strata-engine/3rdparty/tracy"]
+	path = engine/strata-engine/3rdparty/tracy
+	url = https://github.com/wolfpld/tracy.git
+[submodule "engine/strata-engine/3rdparty/xxHash"]
+	path = engine/strata-engine/3rdparty/xxHash
+	url = https://github.com/Cyan4973/xxHash.git

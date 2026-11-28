@@ -216,6 +216,38 @@ pub fn extract(zip_path: &Path, dest: &Path) -> Result<usize, String> {
     Ok(count)
 }
 
+/// Releases of an engine's repo, newest first. For Strata Engine only its own releases (engine-…):
+/// the same repo also holds Strata's releases.
+fn releases(agent: &ureq::Agent, def: &EngineDef) -> Result<serde_json::Value, String> {
+    let body = agent
+        .get(&format!("https://api.github.com/repos/{}/releases?per_page=30", crate::engines::repo(def)))
+        .timeout(std::time::Duration::from_secs(20))
+        .call()
+        .map_err(|e| format!("GitHub request failed: {e}"))?
+        .into_string()
+        .map_err(|e| e.to_string())?;
+    let mut list: serde_json::Value = serde_json::from_str(&body).map_err(|e| e.to_string())?;
+    if def.id == "kyty" && crate::engines::strata_engine() {
+        if let Some(a) = list.as_array_mut() {
+            a.retain(|r| r.get("tag_name").and_then(|t| t.as_str()).is_some_and(|t| t.starts_with("engine-")));
+        }
+    }
+    Ok(list)
+}
+
+/// Folder name the newest release of an engine unpacks to (what `download_latest` would create).
+/// Lets Strata see if the copy it has is the newest without downloading anything.
+pub fn latest_folder(def: &EngineDef) -> Result<String, String> {
+    let agent = ureq::AgentBuilder::new().user_agent("Strata-Launcher").build();
+    let list = releases(&agent, def)?;
+    if def.id == "anyps5" {
+        let (tag, _, _) = pick_anyps5(&list).ok_or("no AnyPS5 release for this system")?;
+        return Ok(format!("AnyPS5-{tag}"));
+    }
+    let (_, (name, _, _)) = pick_release(&list).ok_or("no release for this system")?;
+    Ok(name.trim_end_matches(".zip").to_string())
+}
+
 /// Blocking. Reports progress through `report`. Returns the folder it extracted to.
 pub fn download_latest(def: &EngineDef, data: &Path, report: &dyn Fn(Progress)) -> Result<PathBuf, String> {
     let id = def.id;
@@ -223,13 +255,7 @@ pub fn download_latest(def: &EngineDef, data: &Path, report: &dyn Fn(Progress)) 
     let name_shown = crate::engines::display_name(def);
     report(p("fetching", 0, 0, &format!("Asking GitHub for the latest {name_shown} release…")));
     let agent = ureq::AgentBuilder::new().user_agent("Strata-Launcher").build();
-    let body = agent
-        .get(&format!("https://api.github.com/repos/{}/releases?per_page=15", crate::engines::repo(def)))
-        .call()
-        .map_err(|e| format!("GitHub request failed: {e}"))?
-        .into_string()
-        .map_err(|e| e.to_string())?;
-    let list: serde_json::Value = serde_json::from_str(&body).map_err(|e| e.to_string())?;
+    let list = releases(&agent, def)?;
     if id == "anyps5" {
         return download_anyps5(def, data, &agent, &list, report);
     }
@@ -250,6 +276,11 @@ pub fn download_latest(def: &EngineDef, data: &Path, report: &dyn Fn(Progress)) 
     }
     let files = extract(&zip_path, &dest)?;
     let _ = fs::remove_file(&zip_path);
+    // Only switch to the new release once its program is really there.
+    if crate::engines::search_release(def, &dest).is_none() {
+        let _ = fs::remove_dir_all(&dest);
+        return Err(format!("The {name_shown} download did not contain the program."));
+    }
     // Keep only the new release next to it (saves live elsewhere, in the engine's user folder).
     if id != "kyty" {
         keep_only(&engine_dir, &dest);

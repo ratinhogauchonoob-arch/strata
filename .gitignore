@@ -6,3 +6,10 @@ data/
 Strata-pronto/
 __pycache__/
 *.pyc
+# Engines put inside Strata by the cloud build (tools/fetch-engines.ps1)
+bundle/*/*
+!bundle/*/README.txt
+# Testers' diagnostics stay on this PC (they include PC specs)
+logs-games-motors/*
+!logs-games-motors/README.md
+report.html

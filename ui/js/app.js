@@ -967,6 +967,7 @@ function paneEngines(pane) {
     h("h4", { class: "sub" }, "Automatic engine choice"),
     orderRow("PS5 games", "order_ps5", "ps5"),
     PS4() ? orderRow("PS4 games", "order_ps4", "ps4") : null,
+    field({ key: "engines.auto_update", type: "toggle", label: "Update engines automatically", help: "Strata comes with its engines inside and works without internet. With internet, it gets newer engines by itself when it starts. Your saves come along." }, S.settings),
     field({ key: "engines.auto_fallback", type: "toggle", label: "Try the next engine automatically", help: "If an engine closes or crashes right away, Strata starts the next one and writes everything to the log." }, S.settings),
     field({ key: "engines.fail_seconds", type: "number", label: "Counts as failed before", min: 5, max: 120, step: 5, suffix: "s", requires: "engines.auto_fallback", help: "An engine that closes sooner than this is treated as not working for that game." }, S.settings),
     h("div", { class: "field" }, h("div", { class: "name" }, "Engines folder"), h("div", { class: "help" }, "Releases, saves and caches of every engine."),
@@ -1549,7 +1550,7 @@ window.addEventListener("unhandledrejection", (e) => log("error", `UI promise re
 (async function main() {
   S.boot = await invoke("bootstrap");
   // Test builds: Kyty's slot runs Strata Engine (our KytyPS5 fork).
-  if (S.boot.test_build?.engine) ENGINE_NAME.kyty = S.boot.test_build.engine;
+  if (S.boot.strata_engine || S.boot.test_build?.engine) ENGINE_NAME.kyty = "Strata Engine";
   S.settings = S.boot.settings;
   S.running = S.boot.running;
   S.lang = i18n.start(S.settings.ui.language);
