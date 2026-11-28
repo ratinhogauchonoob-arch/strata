@@ -101,7 +101,7 @@ export default {
     // 330
     "Merci ! Les résultats seront partagés.", "D'accord, rien ne sera envoyé.", "Ouvrir la liste de compatibilité", "Copie les sauvegardes des jeux (et, si tu veux, les caches de shaders) dans un fichier que tu peux remettre plus tard.", "Sauvegarder tous les jeux", "Sauvegarder maintenant", "Inclure les caches de shaders", "Fichier plus gros, mais les jeux évitent les saccades de shaders après une restauration.", "Les sauvegardes de tous les moteurs, dans un seul fichier.", "Les sauvegardes de ce jeu dans tous les moteurs.",
     // 340
-    "Sauvegardes", "Pas encore de sauvegarde.", "Rien de sauvegardé pour l'instant.", "Ouvrir le dossier des sauvegardes", "Restaurer cette sauvegarde ?", "Ses sauvegardes remplacent les actuelles. Les fichiers actuels restent à côté en « .before-restore ».", "Langue, couleurs, animation de démarrage et mouvement.", "Langue", "Langue de l'interface de Strata. Les moteurs et les jeux gardent leur propre langue.", "Rechercher des mises à jour",
+    "Sauvegardes", "Pas encore de sauvegarde.", "Rien de sauvegardé pour l'instant.", "Ouvrir le dossier des sauvegardes", "Restaurer cette sauvegarde ?", "Ses sauvegardes remplacent les actuelles. Les fichiers actuels restent à côté en « .before-restore ».", "Langue, couleurs, animation de démarrage et mouvement.", "Langue", "Langue de l'interface de Strata. Strata redémarre pour l'appliquer, et la langue de la console la suit pour que les jeux s'ouvrent dans la même langue.", "Rechercher des mises à jour",
     // 350
     "Vérifie les versions de Strata sur GitHub au démarrage et affiche « Mettre à jour » en haut quand une nouvelle version sort.", "Accent 1", "Accent 2", "Boutons principaux, progression et surbrillances.", "Contours de focus et surbrillances secondaires.", "Animation de démarrage", "Duo — tes deux accents", "Spectre — les six couleurs", "Affichée à chaque démarrage de Strata. N'importe quelle touche la passe.", "Voir le démarrage",
     // 360
@@ -126,6 +126,8 @@ export default {
     "Trop ancien", "Peut fermer le jeu", "ID du titre · plateforme", "Introuvable ou inconnu", "Chiffré — pas un dump déchiffré", "Aucun KytyPS5 trouvé dans ce dossier.", "Ouvrir la console complète", "Jeux PS5", "Jeux PS4", "C'est un jeu PS4",
     // 440
     "Contenu supplémentaire installé à côté de ce jeu.", "Console", "Fichier", "Silencieux", "Archive",
+    // 445 test builds
+    "Envoyer un rapport de bug pour ce build de test", "Signaler un bug", "Diagnostic enregistré. Glisse le fichier dans la page GitHub qui vient de s'ouvrir.", "Build de test", "Ce build est réservé aux testeurs. Tape le code reçu avec.", "Déverrouiller", "Ce code ne marche pas. Vérifie-le avec la personne qui t'a envoyé le build.", "Ce build de test demande un code testeur.",
   ],
   P: [
     "Déjà installé : ", "Appliqué : ", "Sauvegarde enregistrée : ", "Erreur : ", "Manquant : ", "Joué ", "Lancé avec ", "Sauvegardé ", "Dernier ", "Version ",
@@ -136,5 +138,6 @@ export default {
     "$1 jeux trouvés.", "$1 ignoré — essai de $2…", "$1 fermé après $2 s ($3) — essai de $4…", "$1 fermé après $2 s — essai de $3…", "$1 · a marché après $2 s", "$1 · échec après $2 s", "$1 trouvés.", "$1 dans la bibliothèque", "Appliqué : $1.", "Bibliothèque · $1 jeux",
     "$1 tests sur $2 ont marché", "$1 fonction(s) manquante(s)", "Ton PC a $1 GB. Conseillé : $2 GB.", "Strata $1 est sorti. Clique sur « Mettre à jour » en haut.", "Auto ($1 Hz sur cet écran)", "$1 fichiers .pkg trouvés dans tes dossiers.", "il y a $1 min", "il y a $1 h", "il y a $1 jours", "$1 prêt. Les autres peuvent être ajoutés plus tard.",
     "$1 — réglages adaptés prêts.", "Quelques étapes rapides. Tout se change plus tard dans les Paramètres.",
+    "Build $1 · Signaler un bug", "Bienvenue, $1 !",
   ],
 };

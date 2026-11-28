@@ -19,6 +19,7 @@ GITHUB (repositorio "strata")
                            CONTRIBUTING e modelos de issue (depois rode
                            atualizar_github.bat). O endereco fica em site-url.txt
   lancar_versao.bat     -> cria a release publica da versao (ex.: v0.10.0-beta)
+  testers.bat           -> codigos e convites dos manos que testam as builds (ver abaixo)
 
 COMO COMPILAR (sem gastar espaco no PC)
   1. Clique em  compilar_na_nuvem.bat
@@ -30,6 +31,18 @@ COMO COMPILAR (sem gastar espaco no PC)
      ou instale com o  Strata_..._x64-setup.exe
 
   Repo privado: o GitHub da 2000 min gratis por mes; cada build gasta ~30 min.
+
+BUILDS DE TESTE PARA OS MANOS (testers.bat)
+  - As builds do strata-builds mostram "Build N - Relatar um bug" no topo. O botao salva o
+    diagnostico, mostra o arquivo e abre um bug no strata-builds com versao, PC e jogo preenchidos.
+    A build publica (repo "strata") nao tem nada disso.
+  - testers.bat -> 1 Adicionar mano: cria o codigo (STRATA-NOME-XXXXXXXX), copia, e convida o
+    GitHub dele no strata-builds (ele baixa as builds em Releases e manda bugs).
+  - Na 1a vez cria uma chave secreta. A partir da PROXIMA build (compilar_na_nuvem.bat),
+    a build so abre com codigo. Codigo novo NAO precisa de build nova. Sem servidor: confere offline.
+  - 3 Remover mano: o codigo dele para de valer na proxima build e o convite e retirado.
+  - Codigos e chave ficam em %USERPROFILE%\Strata-testers (fora da pasta, nunca vao pro GitHub).
+  - Isso mantem a build entre os manos. Nao e protecao contra copia: o Strata e open source.
 
 PRIMEIRA VEZ
   O assistente de boas-vindas faz 3 coisas:

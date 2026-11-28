@@ -294,6 +294,8 @@ pub struct Settings {
     pub pkg_install_folder: String,
     pub community: CommunitySettings,
     pub games: BTreeMap<String, GameEntry>,
+    /// Tester code typed in a private test build (empty in public builds).
+    pub tester_code: String,
 }
 
 impl Default for Settings {
@@ -313,6 +315,7 @@ impl Default for Settings {
             pkg_install_folder: String::new(),
             community: CommunitySettings::default(),
             games: BTreeMap::new(),
+            tester_code: String::new(),
         }
     }
 }

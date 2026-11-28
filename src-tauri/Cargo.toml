@@ -27,6 +27,8 @@ memmap2 = "0.9"
 memchr = "2"
 discord-rich-presence = "1"
 base64 = "0.22"
+hmac = "0.12"
+sha2 = "0.10"
 time = { version = "0.3", features = ["local-offset", "formatting", "macros"] }
 
 [profile.release]

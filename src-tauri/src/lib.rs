@@ -18,6 +18,7 @@ pub mod pkginstall;
 pub mod profile;
 pub mod selftest;
 pub mod settings;
+pub mod testers;
 
 use serde::Serialize;
 use settings::Settings;
@@ -80,6 +81,28 @@ struct Bootstrap {
     engine: Option<String>,
     running: Option<engine::RunningInfo>,
     ps4: bool,
+    /// Only in builds from the private strata-builds repo.
+    test_build: Option<TestBuild>,
+}
+
+#[derive(Serialize)]
+struct TestBuild {
+    repo: &'static str,
+    build: Option<&'static str>,
+    /// Needs a tester code before games can start.
+    locked: bool,
+    tester: Option<String>,
+}
+
+fn test_build(s: &Settings) -> Option<TestBuild> {
+    let repo = testers::repo()?;
+    let ok = testers::unlocked(&s.tester_code);
+    Some(TestBuild {
+        repo,
+        build: testers::build_number(),
+        locked: !ok,
+        tester: if ok && testers::required() { testers::tester_name(&s.tester_code) } else { None },
+    })
 }
 
 #[tauri::command]
@@ -107,12 +130,73 @@ fn bootstrap(state: State<AppState>) -> Bootstrap {
         engine,
         running: state.running.lock().unwrap().as_ref().map(|r| r.info.clone()),
         ps4: PS4_ENABLED,
+        test_build: test_build(&s),
     }
+}
+
+/// Checks a tester code and keeps it when it is right.
+#[tauri::command]
+fn tester_unlock(state: State<AppState>, code: String) -> Result<String, String> {
+    if !testers::unlocked(&code) {
+        logs::warn("tester", "Wrong tester code");
+        return Err("This code does not work. Check it with the person who sent you the build.".into());
+    }
+    let mut s = state.settings.lock().unwrap();
+    s.tester_code = code.trim().to_uppercase();
+    state.save(&s)?;
+    let name = testers::tester_name(&s.tester_code).unwrap_or_default();
+    logs::info("tester", &format!("Test build unlocked for {name}"));
+    Ok(name)
+}
+
+fn url_enc(s: &str) -> String {
+    s.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (b as char).to_string(),
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+/// Test builds: saves a diagnostics file, shows it in Explorer and opens a new issue on the
+/// builds repo with version, build, PC and game filled in. The tester drags the file in.
+#[tauri::command]
+async fn report_bug(state: State<'_, AppState>, game: Option<String>) -> Result<String, String> {
+    let repo = testers::repo().ok_or("Bug reports from the app are only in test builds.")?;
+    let file = export_diagnostics(state.clone()).await?;
+    let sys = system_info(state.clone(), false).await?;
+    let tester = testers::tester_name(&state.settings.lock().unwrap().tester_code);
+    let gpu = sys.gpus.first().map(|g| g.name.clone()).unwrap_or_default();
+    let hw = format!("{gpu} · {} · {} GB RAM · {}", sys.cpu, sys.ram_mb.div_ceil(1024), sys.os);
+    let build = testers::build_number().map(|b| format!(" (build {b})")).unwrap_or_default();
+    let mut title = format!("[Test build{build}] ");
+    if let Some(g) = game.as_deref().filter(|g| !g.trim().is_empty()) {
+        title.push_str(g.trim());
+        title.push_str(": ");
+    }
+    let mut url = format!(
+        "https://github.com/{repo}/issues/new?template=bug_report.yml&labels=bug,test-build&title={}&version={}&hardware={}",
+        url_enc(&title),
+        url_enc(&format!("{APP_VERSION} {APP_CHANNEL}{build}")),
+        url_enc(&hw),
+    );
+    if let Some(g) = game.filter(|g| !g.trim().is_empty()) {
+        url.push_str(&format!("&game={}", url_enc(g.trim())));
+    }
+    if let Some(t) = tester {
+        url.push_str(&format!("&steps={}", url_enc(&format!("Tester: {t}\n1. "))));
+    }
+    #[cfg(windows)]
+    let _ = std::process::Command::new("explorer").arg(format!("/select,{file}")).spawn();
+    open_url(url)?;
+    Ok(file)
 }
 
 #[tauri::command]
 fn save_settings(state: State<AppState>, settings: Settings) -> Result<Settings, String> {
     let mut new = settings;
+    // The tester code is only set by tester_unlock; a stale copy from the UI never clears it.
+    new.tester_code = state.settings.lock().unwrap().tester_code.clone();
     new.sanitize();
     logs::set_level(&new.dev.log_level);
     let was = state.settings.lock().unwrap().community.discord;
@@ -623,6 +707,9 @@ fn monitor_refresh(app: AppHandle) -> Option<u32> {
 async fn launch_game(app: AppHandle, state: State<'_, AppState>, id: String) -> Result<engine::RunningInfo, String> {
     if state.running.lock().unwrap().is_some() {
         return Err("A game is already running. Stop it first.".into());
+    }
+    if !testers::unlocked(&state.settings.lock().unwrap().tester_code) {
+        return Err("This test build needs a tester code.".into());
     }
     let game = state
         .games
@@ -1142,6 +1229,10 @@ async fn export_diagnostics(state: State<'_, AppState>) -> Result<String, String
     }
     let mut redacted = s.clone();
     redacted.emu.user_name = "<hidden>".into();
+    redacted.tester_code = testers::tester_name(&s.tester_code).unwrap_or_default();
+    if let Some(r) = testers::repo() {
+        out.push_str(&format!("[test build]\n{r} build {}\n\n", testers::build_number().unwrap_or("?")));
+    }
     out.push_str(&format!("\n[settings]\n{}\n\n[recent log]\n", serde_json::to_string_pretty(&redacted).unwrap_or_default()));
     let lines = logs::since(0);
     for l in lines.iter().rev().take(800).collect::<Vec<_>>().into_iter().rev() {
@@ -1221,6 +1312,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             bootstrap,
             save_settings,
+            tester_unlock,
+            report_bug,
             system_info,
             auto_profile,
             apply_auto_profile,

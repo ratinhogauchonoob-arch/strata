@@ -136,6 +136,56 @@ function save(immediate = false) {
   saveTimer = setTimeout(run, 350);
 }
 
+// ───────────────────────── test builds (private strata-builds repo) ─────────────────────────
+async function reportBug() {
+  const g = S.games.find((x) => x.id === (S.running?.game_id || sortedGames()[0]?.id));
+  try {
+    await invoke("report_bug", { game: g ? g.title : null });
+    toast("Diagnostics saved. Drag the file into the GitHub page that just opened.", "ok");
+  } catch (e) { toast(String(e), "err"); }
+}
+
+/** Test builds that need a tester code: nothing else works until the code is right. */
+function askTesterCode() {
+  return new Promise((resolve) => {
+    const m = h("div", { class: "modal show dialog" });
+    const inp = h("input", { class: "text", "data-nav": true, spellcheck: "false", placeholder: "STRATA-NAME-XXXXXXXX", style: { width: "100%", margin: "6px 0 14px", textTransform: "uppercase" } });
+    const msg = h("p", { class: "tester-err", style: { minHeight: "1.2em", margin: "0 0 12px", fontSize: "13px", color: "var(--bad, #e5484d)" } });
+    const go = async () => {
+      try {
+        const name = await invoke("tester_unlock", { code: inp.value });
+        S.boot.test_build.locked = false;
+        S.boot.test_build.tester = name;
+        m.remove(); nav.setScope(null); renderTop();
+        toast(`Welcome, ${name}!`, "ok");
+        resolve();
+      } catch (e) { msg.textContent = String(e); inp.select(); }
+    };
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+    m.append(h("div", { class: "sheet small" },
+      h("h2", {}, "Test build"),
+      h("p", {}, "This build is only for testers. Type the code you got with it."),
+      inp, msg,
+      h("div", { style: { display: "flex", justifyContent: "flex-end" } },
+        h("button", { class: "btn primary", "data-nav": true, onclick: go }, "Unlock"))));
+    document.body.append(m);
+    nav.setScope(m.querySelector(".sheet"));
+    setTimeout(() => inp.focus(), 40);
+  });
+}
+
+// Interface language → console language id (Settings → System), so games open in the same language.
+const CONSOLE_LANG = { en: 1, es: 20, pt: 17, de: 4, fr: 2, it: 5, ru: 8 };
+
+/** New interface language: the console language follows, then Strata restarts (boot animation) in it. */
+async function switchLanguage(setting) {
+  const id = CONSOLE_LANG[i18n.resolve(setting)];
+  if (id != null) S.settings.emu.console_language = id;
+  await save(true);
+  document.body.classList.add("rebooting");
+  setTimeout(() => location.reload(), S.settings.ui.reduce_motion ? 0 : 280);
+}
+
 function toast(msg, kind = "") {
   const t = h("div", { class: "toast " + kind }, h("div", {}, msg));
   $("#toasts").append(t);
@@ -181,7 +231,13 @@ function renderTop() {
     class: "chip update", "data-nav": true, title: "Open the download page",
     onclick: () => invoke("open_url", { url: S.update.url }).catch((e) => toast(String(e), "err")),
   }, h("span", { class: "dot" }), "Update " + S.update.latest.replace(/^v/, "")) : null;
+  const tb = S.boot.test_build;
+  const bug = tb && !tb.locked ? h("button", {
+    class: "chip test", "data-nav": true, title: "Send a bug report for this test build",
+    onclick: reportBug,
+  }, h("span", { class: "dot" }), tb.build ? `Build ${tb.build} · Report a bug` : "Report a bug") : null;
   const status = h("div", { class: "status", "data-tauri-drag-region": true },
+    bug,
     upd,
     chip,
     nav.pad.connected ? h("span", { class: "chip", title: nav.pad.name }, h("span", { class: "dot", style: { background: "var(--a2)" } }), "Controller") : null,
@@ -663,7 +719,7 @@ function field(f, target, locked) {
     } else set(S.settings, f.key, v);
     if (f.key.startsWith("ui.")) applyTheme();
     if (f.key === "dev.enabled") renderTop();
-    if (f.key === "ui.language") { save(true).then(() => location.reload()); return; }
+    if (f.key === "ui.language") { switchLanguage(v); return; }
     save();
     if (S.perGame || SECTIONS.find((s) => s.id === S.section)?.fields?.some((x) => x.requires === f.key)) renderPane();
   };
@@ -1078,6 +1134,7 @@ function paneGameDev(pane) {
     h("div", { style: { display: "flex", gap: "8px", margin: "14px 0" } },
       h("button", { class: "btn small", "data-nav": true, onclick: async () => { const p = await invoke("paths"); invoke("open_path", { path: p.logs }); } }, "Open session logs"),
       h("button", { class: "btn small", "data-nav": true, onclick: async () => { try { const p = await invoke("export_diagnostics"); toast("Saved " + p, "ok"); } catch (x) { toast(String(x), "err"); } } }, "Export diagnostics"),
+      S.boot.test_build ? h("button", { class: "btn small", "data-nav": true, onclick: reportBug }, "Report a bug") : null,
       h("button", { class: "btn small", "data-nav": true, onclick: () => go("dev") }, "Open full console")),
     h("h4", { class: "sub" }, "Latest engine log"),
     h("div", { class: "cmd", style: { maxHeight: "300px", overflow: "auto" } }, mine.length ? mine.map((l) => `${l.level.padEnd(5)} ${l.msg}`).join("\n") : "Nothing yet. Play the game to see its log here."));
@@ -1236,6 +1293,7 @@ function renderDev() {
       h("div", { class: "tools" },
         h("button", { class: "btn small", "data-nav": true, onclick: runTests }, "Run self-test"),
         h("button", { class: "btn small", "data-nav": true, onclick: async () => { try { const p = await invoke("export_diagnostics"); toast("Saved " + p, "ok"); } catch (e) { toast(String(e), "err"); } } }, "Export diagnostics"),
+        S.boot.test_build ? h("button", { class: "btn small", "data-nav": true, onclick: reportBug }, "Report a bug") : null,
         h("button", { class: "btn small", "data-nav": true, onclick: async () => { const p = await invoke("paths"); invoke("open_path", { path: p.logs }); } }, "Open logs folder"))),
     h("div", { class: "dev" },
       h("div", { class: "console" },
@@ -1544,6 +1602,7 @@ window.addEventListener("unhandledrejection", (e) => log("error", `UI promise re
   await bootDone;
   renderRunning();
   go("home");
+  if (S.boot.test_build?.locked) await askTesterCode();
   if (S.settings.first_run) renderWizard();
   if (S.settings.ui.check_updates) checkUpdate();
 })();

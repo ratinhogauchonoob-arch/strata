@@ -382,7 +382,7 @@ const T = [
   // ── Appearance ──
   ["Language, colors, boot animation and motion.", "Idioma, colores, animación de inicio y movimiento.", "Idioma, cores, animação de início e movimento."],
   ["Language", "Idioma", "Idioma"],
-  ["Language of the Strata interface. Engines and games keep their own language.", "Idioma de la interfaz de Strata. Los motores y juegos mantienen su propio idioma.", "Idioma da interface do Strata. Motores e jogos mantêm o idioma deles."],
+  ["Language of the Strata interface. Strata restarts to apply it, and the console language follows it so games open in the same language.", "Idioma de la interfaz de Strata. Strata se reinicia para aplicarlo y el idioma de la consola lo sigue, así los juegos abren en el mismo idioma.", "Idioma da interface do Strata. O Strata reinicia para aplicar, e o idioma do console acompanha, então os jogos abrem no mesmo idioma."],
   ["Check for updates", "Buscar actualizaciones", "Procurar atualizações"],
   ["Looks at Strata's GitHub releases at start and shows “Update” at the top when a new version is out.", "Al abrir, revisa las versiones de Strata en GitHub y muestra “Actualizar” arriba cuando sale una nueva.", "Ao abrir, olha as versões do Strata no GitHub e mostra “Atualizar” lá em cima quando sai uma nova."],
   ["Accent 1", "Color 1", "Cor 1"],
@@ -485,6 +485,15 @@ const T = [
   ["File", "Archivo", "Arquivo"],
   ["Silent", "Silencioso", "Silencioso"],
   ["Archive", "Archivo comprimido", "Arquivo compactado"],
+  // ── test builds ──
+  ["Send a bug report for this test build", "Enviar un reporte de error de esta build de prueba", "Enviar um relato de bug desta build de teste"],
+  ["Report a bug", "Reportar un error", "Relatar um bug"],
+  ["Diagnostics saved. Drag the file into the GitHub page that just opened.", "Diagnóstico guardado. Arrastra el archivo a la página de GitHub que se abrió.", "Diagnóstico salvo. Arraste o arquivo para a página do GitHub que abriu."],
+  ["Test build", "Build de prueba", "Build de teste"],
+  ["This build is only for testers. Type the code you got with it.", "Esta build es solo para testers. Escribe el código que recibiste con ella.", "Esta build é só para testers. Digite o código que você recebeu com ela."],
+  ["Unlock", "Desbloquear", "Desbloquear"],
+  ["This code does not work. Check it with the person who sent you the build.", "Este código no funciona. Revísalo con quien te mandó la build.", "Este código não funciona. Confira com quem te mandou a build."],
+  ["This test build needs a tester code.", "Esta build de prueba necesita un código de tester.", "Esta build de teste precisa de um código de tester."],
 ];
 
 
@@ -531,6 +540,8 @@ const RX = [
   [/^(.+) ready\. The others can be added later\.$/, "$1 listo. Los demás se pueden añadir luego.", "$1 pronto. Os outros podem ser adicionados depois."],
   [/^(.+) — tuned settings ready\.$/, "$1 — ajustes listos.", "$1 — configurações prontas."],
   [/^(Three|Four) quick steps\. Everything can be changed later in Settings\.$/, "Unos pasos rápidos. Todo se puede cambiar luego en Ajustes.", "Alguns passos rápidos. Tudo pode ser mudado depois em Configurações."],
+  [/^Build (\d+) · Report a bug$/, "Build $1 · Reportar un error", "Build $1 · Relatar um bug"],
+  [/^Welcome, (.+)!$/, "¡Bienvenido, $1!", "Bem-vindo, $1!"],
 ];
 
 // Other languages live in lang/xx.js as arrays in the same order as T, PREFIX and RX above;

@@ -101,7 +101,7 @@ export default {
     // 330
     "Grazie! I risultati saranno condivisi.", "Va bene, non verrà inviato niente.", "Apri l'elenco di compatibilità", "Copia i salvataggi dei giochi (e, se vuoi, le cache degli shader) in un file che puoi ripristinare in seguito.", "Backup di tutti i giochi", "Backup ora", "Includi le cache degli shader", "File più grande, ma i giochi evitano gli scatti degli shader dopo un ripristino.", "I salvataggi di tutti i motori, in un solo file.", "I salvataggi di questo gioco in tutti i motori.",
     // 340
-    "Backup", "Ancora nessun backup.", "Ancora niente salvato.", "Apri la cartella dei backup", "Ripristinare questo backup?", "I suoi salvataggi sostituiscono quelli attuali. I file attuali restano accanto come «.before-restore».", "Lingua, colori, animazione di avvio e movimento.", "Lingua", "Lingua dell'interfaccia di Strata. Motori e giochi mantengono la loro lingua.", "Cerca aggiornamenti",
+    "Backup", "Ancora nessun backup.", "Ancora niente salvato.", "Apri la cartella dei backup", "Ripristinare questo backup?", "I suoi salvataggi sostituiscono quelli attuali. I file attuali restano accanto come «.before-restore».", "Lingua, colori, animazione di avvio e movimento.", "Lingua", "Lingua dell'interfaccia di Strata. Strata si riavvia per applicarla e la lingua della console la segue, così i giochi si aprono nella stessa lingua.", "Cerca aggiornamenti",
     // 350
     "Controlla le release di Strata su GitHub all'avvio e mostra «Aggiorna» in alto quando esce una nuova versione.", "Accento 1", "Accento 2", "Pulsanti principali, avanzamento ed evidenziazioni.", "Contorni di focus ed evidenziazioni secondarie.", "Animazione di avvio", "Duo — i tuoi due accenti", "Spettro — tutti e sei i colori", "Mostrata a ogni avvio di Strata. Qualsiasi tasto la salta.", "Guarda l'avvio",
     // 360
@@ -126,6 +126,8 @@ export default {
     "Troppo vecchio", "Può chiudere il gioco", "ID titolo · piattaforma", "Non trovato o sconosciuto", "Cifrato — non è un dump decifrato", "Nessun KytyPS5 trovato in questa cartella.", "Apri la console completa", "Giochi PS5", "Giochi PS4", "Questo è un gioco PS4",
     // 440
     "Contenuti extra installati accanto a questo gioco.", "Console", "File", "Silenzioso", "Archivio",
+    // 445 test builds
+    "Invia una segnalazione di bug per questa build di test", "Segnala un bug", "Diagnostica salvata. Trascina il file nella pagina GitHub che si è appena aperta.", "Build di test", "Questa build è solo per i tester. Scrivi il codice che hai ricevuto con essa.", "Sblocca", "Questo codice non funziona. Controllalo con chi ti ha mandato la build.", "Questa build di test richiede un codice tester.",
   ],
   P: [
     "Già installato: ", "Applicato: ", "Backup salvato: ", "Errore: ", "Manca: ", "Giocato ", "Avviato con ", "Backup del ", "Ultimo ", "Versione ",
@@ -136,5 +138,6 @@ export default {
     "$1 giochi trovati.", "$1 saltato — provo $2…", "$1 chiuso dopo $2 s ($3) — provo $4…", "$1 chiuso dopo $2 s — provo $3…", "$1 · ha funzionato dopo $2 s", "$1 · fallito dopo $2 s", "$1 trovati.", "$1 nella libreria", "Applicato: $1.", "Libreria · $1 giochi",
     "$1 test su $2 hanno funzionato", "$1 funzioni mancanti", "Il tuo PC ha $1 GB. Consigliati: $2 GB.", "È uscito Strata $1. Clicca «Aggiorna» in alto.", "Auto ($1 Hz su questo schermo)", "Trovati $1 file .pkg nelle tue cartelle.", "$1 min fa", "$1 h fa", "$1 giorni fa", "$1 pronto. Gli altri si possono aggiungere più tardi.",
     "$1 — impostazioni adatte pronte.", "Pochi passi veloci. Tutto si può cambiare più tardi nelle Impostazioni.",
+    "Build $1 · Segnala un bug", "Benvenuto, $1!",
   ],
 };

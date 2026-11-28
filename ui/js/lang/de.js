@@ -101,7 +101,7 @@ export default {
     // 330
     "Danke! Ergebnisse werden geteilt.", "Okay, es wird nichts gesendet.", "Kompatibilitätsliste öffnen", "Kopiert Spielstände (und auf Wunsch Shader-Caches) in eine Datei, die du später zurückspielen kannst.", "Alle Spiele sichern", "Jetzt sichern", "Shader-Caches einschließen", "Größere Datei, aber Spiele überspringen nach dem Wiederherstellen das Shader-Ruckeln.", "Spielstände aller Engines in einer Datei.", "Spielstände dieses Spiels aus allen Engines.",
     // 340
-    "Backups", "Noch keine Backups.", "Noch nichts gespeichert.", "Backup-Ordner öffnen", "Dieses Backup wiederherstellen?", "Die Spielstände darin ersetzen die aktuellen. Die aktuellen Dateien bleiben daneben als „.before-restore“ erhalten.", "Sprache, Farben, Startanimation und Bewegung.", "Sprache", "Sprache der Strata-Oberfläche. Engines und Spiele behalten ihre eigene Sprache.", "Nach Updates suchen",
+    "Backups", "Noch keine Backups.", "Noch nichts gespeichert.", "Backup-Ordner öffnen", "Dieses Backup wiederherstellen?", "Die Spielstände darin ersetzen die aktuellen. Die aktuellen Dateien bleiben daneben als „.before-restore“ erhalten.", "Sprache, Farben, Startanimation und Bewegung.", "Sprache", "Sprache der Strata-Oberfläche. Strata startet neu, um sie zu übernehmen, und die Konsolensprache folgt ihr, damit Spiele in derselben Sprache starten.", "Nach Updates suchen",
     // 350
     "Prüft beim Start Stratas GitHub-Releases und zeigt oben „Update“, wenn eine neue Version da ist.", "Akzent 1", "Akzent 2", "Hauptbuttons, Fortschritt und Hervorhebungen.", "Fokusrahmen und zweite Hervorhebungen.", "Startanimation", "Duo — deine zwei Akzente", "Spektrum — alle sechs Farben", "Erscheint bei jedem Start von Strata. Jede Taste überspringt sie.", "Start ansehen",
     // 360
@@ -126,6 +126,8 @@ export default {
     "Zu alt", "Kann Spiel schließen", "Titel-ID · Plattform", "Nicht gefunden oder unbekannt", "Verschlüsselt — kein entschlüsselter Dump", "Kein KytyPS5 in diesem Ordner gefunden.", "Ganze Konsole öffnen", "PS5-Spiele", "PS4-Spiele", "Das ist ein PS4-Spiel",
     // 440
     "Zusatzinhalte neben diesem Spiel installiert.", "Konsole", "Datei", "Still", "Archiv",
+    // 445 test builds
+    "Fehlerbericht für diesen Test-Build senden", "Fehler melden", "Diagnose gespeichert. Zieh die Datei in die GitHub-Seite, die sich gerade geöffnet hat.", "Test-Build", "Dieser Build ist nur für Tester. Gib den Code ein, den du dazu bekommen hast.", "Entsperren", "Dieser Code funktioniert nicht. Frag die Person, die dir den Build geschickt hat.", "Dieser Test-Build braucht einen Tester-Code.",
   ],
   P: [
     "Bereits installiert: ", "Angewendet: ", "Backup gespeichert: ", "Fehler: ", "Fehlt: ", "Gespielt ", "Lief mit ", "Gespeichert ", "Zuletzt ", "Version ",
@@ -136,5 +138,6 @@ export default {
     "$1 Spiele gefunden.", "$1 übersprungen — versuche $2…", "$1 nach $2 s geschlossen ($3) — versuche $4…", "$1 nach $2 s geschlossen — versuche $3…", "$1 · lief nach $2 s", "$1 · fehlgeschlagen nach $2 s", "$1 gefunden.", "$1 in der Bibliothek", "Angewendet: $1.", "Bibliothek · $1 Spiele",
     "$1 von $2 Tests liefen", "$1 fehlende Funktion(en)", "Dein PC hat $1 GB. Empfohlen: $2 GB.", "Strata $1 ist da. Klicke oben auf „Update“.", "Auto ($1 Hz auf diesem Monitor)", "$1 .pkg-Dateien in deinen Ordnern gefunden.", "vor $1 Min.", "vor $1 Std.", "vor $1 Tagen", "$1 bereit. Die anderen kannst du später hinzufügen.",
     "$1 — passende Einstellungen bereit.", "Ein paar schnelle Schritte. Alles lässt sich später in den Einstellungen ändern.",
+    "Build $1 · Fehler melden", "Willkommen, $1!",
   ],
 };

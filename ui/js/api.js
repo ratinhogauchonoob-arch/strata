@@ -132,17 +132,23 @@ const demoProfile = {
   reasons: ["NVIDIA GeForce RTX 4050 Laptop GPU is a known GPU (class 3).", "Several GPUs found; pinned to #1 (NVIDIA GeForce RTX 4050 Laptop GPU).", "Intel CPU detected: CPU compatibility patches enabled.", "RAM cap suggestion: 12 GB of 16 GB."],
 };
 let mrun = null;
+// ?testbuild shows the private test-build extras, ?testlock also asks for a tester code.
+const MTEST = typeof location === "undefined" ? null : location.search.includes("testlock") ? "lock" : location.search.includes("testbuild") ? "open" : null;
+let mtester = null;
 
 async function mock(cmd, a) {
   await new Promise((r) => setTimeout(r, 60));
   if (!mset) {
-    mset = defaults();
+    // The preview keeps settings across a reload (language change) in this tab only.
+    try { mset = JSON.parse(sessionStorage.getItem("strata.mockSettings")); } catch { mset = null; }
+    mset = mset || defaults();
     mlog("info", "app", "Strata (browser preview) — no engine attached");
   }
   switch (cmd) {
     case "bootstrap":
-      return { app: "Strata", version: "0.10.1", channel: "beta", ps4: MPS4, platform: "web", data_dir: "C:/Strata/data", games_dir: "C:/Strata/data/Games", settings: structuredClone(mset), engine: "C:/Strata/data/engine/KytyPS5-Windows-x64/kyty_emulator.exe", running: mrun };
-    case "save_settings": mset = structuredClone(a.settings); mlog("debug", "settings", "saved"); return structuredClone(mset);
+      return { app: "Strata", version: "0.10.1", channel: "beta", ps4: MPS4, platform: "web", data_dir: "C:/Strata/data", games_dir: "C:/Strata/data/Games", settings: structuredClone(mset), engine: "C:/Strata/data/engine/KytyPS5-Windows-x64/kyty_emulator.exe", running: mrun,
+        test_build: MTEST ? { repo: "you/strata-builds", build: "12", locked: MTEST === "lock" && !mtester, tester: mtester } : null };
+    case "save_settings": mset = structuredClone(a.settings); try { sessionStorage.setItem("strata.mockSettings", JSON.stringify(mset)); } catch { /* storage off */ } mlog("debug", "settings", "saved"); return structuredClone(mset);
     case "system_info": return demoSys;
     case "auto_profile": return demoProfile;
     case "apply_auto_profile":
@@ -233,6 +239,12 @@ async function mock(cmd, a) {
     }
     case "game_extras": return { update: mMods.update, update_version: "01.05", mods: mMods.on || mMods.off ? "D:/Games/X-mods" : null, mods_enabled: mMods.on, mods_files: 3, dlc: ["SOUNDTRACK"] };
     case "set_mods": mMods.on = a.enabled; mMods.off = !a.enabled; return "D:/Games/X-mods";
+    case "tester_unlock": {
+      const m = /^(?:STRATA-)?([A-Z0-9]+)-[0-9A-Z]{8}$/.exec(String(a.code).trim().toUpperCase());
+      if (!m) throw "This code does not work. Check it with the person who sent you the build.";
+      mtester = m[1]; return mtester;
+    }
+    case "report_bug": mlog("info", "dev", "Bug report opened on GitHub"); return "C:/Strata/data/logs/diagnostics-20261120.txt";
     case "export_diagnostics": return "C:/Strata/data/logs/diagnostics-20261120.txt";
     case "paths": return { data: "C:/Strata/data", logs: "C:/Strata/data/logs", games: "C:/Strata/data/Games", engine: "C:/Strata/data/engine", engines: "C:/Strata/data/engines", backups: "C:/Strata/data/backups", compat: "C:/Strata/data/compat" };
   }

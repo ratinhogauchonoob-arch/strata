@@ -551,3 +551,8 @@ html.tv .hints { font-size: 15px; }
 .chip.update { border-color: color-mix(in srgb, var(--a1) 55%, transparent); color: var(--fg); }
 .chip.update .dot { background: var(--a1); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a1) 25%, transparent); }
 .check .d.reason { color: var(--warn, #f2b84b); font-family: var(--mono); font-size: 11.5px; margin-top: 2px; word-break: break-word; }
+
+/* Language change: fade to black, then Strata reloads and plays the boot again. */
+body.rebooting > * { opacity: 0; transition: opacity 0.26s ease; pointer-events: none; }
+.chip.test { border-color: color-mix(in srgb, var(--a2) 55%, transparent); color: var(--fg); }
+.chip.test .dot { background: var(--a2); }

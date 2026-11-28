@@ -24,8 +24,16 @@ jobs:
       # Unit tests run on Linux during development. On Windows a test binary that links
       # Tauri has no app manifest and fails with STATUS_ENTRYPOINT_NOT_FOUND, so CI only builds.
 
+      # Private "<user>/strata-builds" only: the build learns its repo (Report a bug button), its
+      # number and, if the STRATA_TESTER_KEY secret exists, asks for a tester code (testers.bat).
+      # In the public repo all of these are empty, so public builds have none of it.
       - name: Build app and installer
         run: npx --yes @tauri-apps/cli@^2 build
+        env:
+          STRATA_BUILDS_REPO: ${{ endsWith(github.repository, '-builds') && github.repository || '' }}
+          STRATA_BUILD_NUMBER: ${{ endsWith(github.repository, '-builds') && github.run_number || '' }}
+          STRATA_TESTER_KEY: ${{ endsWith(github.repository, '-builds') && secrets.STRATA_TESTER_KEY || '' }}
+          STRATA_TESTER_REVOKED: ${{ endsWith(github.repository, '-builds') && vars.STRATA_TESTER_REVOKED || '' }}
 
       - name: Collect files
         shell: pwsh
@@ -55,7 +63,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Build ${{ github.run_number }}
           prerelease: true
-          body: Test build from ${{ github.sha }}.
+          body: Test build from ${{ github.sha }}. Testers - open it with your tester code; found a bug? Click "Report a bug" at the top of Strata.
           files: |
             out/*-setup.exe
             out/*-portable.zip

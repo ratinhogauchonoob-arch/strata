@@ -2,6 +2,8 @@
 
 ## 0.10.2 Beta — unreleased
 - **New interface languages: Deutsch, Français, Italiano and Русский.** Settings → Appearance → Language, or Automatic picks them from the Windows language. Engines and games keep their own language.
+- **Changing the interface language restarts Strata** (with the boot animation) straight into the new language, and the **console language follows it**, so games open in the same language (Русский → Russian, Português → Portuguese (Brazil), Español → Spanish (Latin America)…). It can still be changed by hand in Settings → System.
+- Private test builds (from the `strata-builds` repo) can ask for a **tester code** and have a **Report a bug** button that saves diagnostics and opens a pre-filled GitHub issue. Public builds are unchanged.
 - The console language list (Settings → System) now shows its names in the interface language, so it no longer reads "Russian" in English in a Portuguese interface.
 - **New engine: PS5PCEM** ([iStark/PS5PCEM](https://github.com/iStark/PS5PCEM), GPL-3.0). An independent PS5 emulator with its own code, so it can run games the other engines cannot. Settings → Engines → Download, or "Get the rest" in setup.
 - **Engine order for new games:** KytyPS5 → PS5PCEM → SharpEmu → AnyPS5. If KytyPS5 closes or crashes, PS5PCEM tries next. Your saved order gets PS5PCEM right after KytyPS5, and a game that already worked keeps opening in the engine that ran it.
