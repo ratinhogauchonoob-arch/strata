@@ -1607,6 +1607,20 @@ window.addEventListener("unhandledrejection", (e) => log("error", `UI promise re
   S.settings = S.boot.settings;
   S.running = S.boot.running;
   S.lang = i18n.start(S.settings.ui.language);
+  // The console language starts as English (US). Make it match the interface once (first start, or the first
+  // start after this update), so a Portuguese, Spanish… Strata opens games in the same language. A language
+  // the user picked by hand (anything but the default) is kept.
+  {
+    let synced = false;
+    try { synced = localStorage.getItem("strata.consoleLangSynced") === "1"; } catch { /* storage off */ }
+    const id = CONSOLE_LANG[i18n.resolve(S.settings.ui.language)];
+    if (!synced && id != null && S.settings.emu.console_language === 1 && id !== 1) {
+      S.settings.emu.console_language = id;
+      save(true);
+      log("info", `Console language set to match the interface (${i18n.resolve(S.settings.ui.language)}).`);
+    }
+    try { localStorage.setItem("strata.consoleLangSynced", "1"); } catch { /* storage off */ }
+  }
   applyTheme();
   const u = S.settings.ui;
   const bootDone = playBoot({ style: u.boot_style, accent1: u.accent1, accent2: u.accent2, version: S.boot.version + (S.boot.channel ? " " + S.boot.channel : ""), reduceMotion: u.reduce_motion });
