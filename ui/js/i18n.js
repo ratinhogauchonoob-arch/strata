@@ -503,6 +503,16 @@ const T = [
   ["Strata Engine could not run this game", "Strata Engine no pudo ejecutar este juego", "O Strata Engine não conseguiu rodar este jogo"],
   ["The other engines (PS5PCEM, SharpEmu, AnyPS5) may run it. Download them and try again?", "Los otros motores (PS5PCEM, SharpEmu, AnyPS5) quizá lo ejecuten. ¿Descargarlos y probar de nuevo?", "Os outros motores (PS5PCEM, SharpEmu, AnyPS5) podem rodar ele. Baixar e tentar de novo?"],
   ["Download and try", "Descargar y probar", "Baixar e tentar"],
+  ["More engines (optional)", "Más motores (opcional)", "Mais motores (opcional)"],
+  ["Not inside Strata (about 500 MB). Get them if Strata Engine can't run a game; Strata then tries them by itself.", "No vienen dentro de Strata (unos 500 MB). Descárgalos si Strata Engine no puede ejecutar un juego; Strata los prueba solo.", "Não vêm dentro do Strata (uns 500 MB). Baixe se o Strata Engine não rodar um jogo; o Strata tenta eles sozinho."],
+  ["Inside Strata", "Dentro de Strata", "Dentro do Strata"],
+  ["Our engine, in C++ (a KytyPS5 fork). It comes inside Strata, works without internet and updates by itself.", "Nuestro motor, en C++ (un fork de KytyPS5). Viene dentro de Strata, funciona sin internet y se actualiza solo.", "Nosso motor, em C++ (um fork do KytyPS5). Vem dentro do Strata, funciona sem internet e se atualiza sozinho."],
+  ["PS5 engine", "Motor de PS5", "Motor de PS5"],
+  ["Strata Engine is inside Strata, ready to play. The other engines (PS5PCEM, SharpEmu, AnyPS5, about 500 MB) are optional.", "Strata Engine viene dentro de Strata, listo para jugar. Los otros motores (PS5PCEM, SharpEmu, AnyPS5, unos 500 MB) son opcionales.", "O Strata Engine vem dentro do Strata, pronto para jogar. Os outros motores (PS5PCEM, SharpEmu, AnyPS5, uns 500 MB) são opcionais."],
+  ["Strata Engine, PS5PCEM, SharpEmu and AnyPS5 ready.", "Strata Engine, PS5PCEM, SharpEmu y AnyPS5 listos.", "Strata Engine, PS5PCEM, SharpEmu e AnyPS5 prontos."],
+  ["Get the others", "Descargar los otros", "Baixar os outros"],
+  ["Strata Engine (GPL-2.0) comes inside Strata: a fork of KytyPS5, its code is in Strata's repository (engine/strata-engine).", "Strata Engine (GPL-2.0) viene dentro de Strata: es un fork de KytyPS5 y su código está en el repositorio de Strata (engine/strata-engine).", "O Strata Engine (GPL-2.0) vem dentro do Strata: é um fork do KytyPS5 e o código está no repositório do Strata (engine/strata-engine)."],
+  ["Strata runs games with Strata Engine, which comes inside it. Other open-source engines (GPL-2.0 and GPL-3.0) can be added from their official GitHub releases; if one engine cannot run a game, Strata tries the next.", "Strata abre los juegos con Strata Engine, que viene incluido. Se pueden añadir otros motores de código abierto (GPL-2.0 y GPL-3.0) desde sus versiones oficiales en GitHub; si un motor no puede ejecutar un juego, Strata prueba el siguiente.", "O Strata roda os jogos com o Strata Engine, que vem dentro dele. Outros motores de código aberto (GPL-2.0 e GPL-3.0) podem ser adicionados das versões oficiais no GitHub; se um motor não rodar um jogo, o Strata tenta o próximo."],
 ];
 
 

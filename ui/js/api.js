@@ -88,6 +88,12 @@ const mEngines = {
 const MACTIONS = [["cross","Cross"],["circle","Circle"],["square","Square"],["triangle","Triangle"],["l1","L1"],["r1","R1"],["l2","L2"],["r2","R2"],["l3","L3"],["r3","R3"],["options","Options"],["touchpad","Touchpad"],["up","D-pad up"],["down","D-pad down"],["left","D-pad left"],["right","D-pad right"],["ls_up","Left stick up"],["ls_down","Left stick down"],["ls_left","Left stick left"],["ls_right","Left stick right"],["rs_up","Right stick up"],["rs_down","Right stick down"],["rs_left","Right stick left"],["rs_right","Right stick right"]];
 const MKEYS = { cross: "space", circle: "c", square: "f", triangle: "r", l1: "q", r1: "e", l2: "mouse_right", r2: "mouse_left", l3: "lshift", r3: "v", options: "enter", touchpad: "tab", up: "up", down: "down", left: "left", right: "right", ls_up: "w", ls_down: "s", ls_left: "a", ls_right: "d", rs_up: "i", rs_down: "k", rs_left: "j", rs_right: "l" };
 const mBackups = [];
+// ?strata previews a build with Strata Engine inside and the other engines not downloaded.
+const MSTRATA = typeof location !== "undefined" && location.search.includes("strata");
+if (MSTRATA) {
+  Object.assign(mEngines.kyty, { name: "Strata Engine", path: "C:/Strata/engine/strata/StrataEngine-14-windows-x64/kyty_emulator.exe" });
+  mEngines.ps5pcem.path = null;
+}
 // Preview with PS4 on: open index.html?ps4
 const MPS4 = typeof location !== "undefined" && location.search.includes("ps4");
 const mPkgs = ["D:/Games/Tidebreaker-CUSA00620.pkg"];
@@ -146,7 +152,7 @@ async function mock(cmd, a) {
   }
   switch (cmd) {
     case "bootstrap":
-      return { app: "Strata", version: "0.10.1", channel: "beta", ps4: MPS4, platform: "web", data_dir: "C:/Strata/data", games_dir: "C:/Strata/data/Games", settings: structuredClone(mset), engine: "C:/Strata/data/engine/KytyPS5-Windows-x64/kyty_emulator.exe", running: mrun,
+      return { app: "Strata", version: "0.10.1", channel: "beta", ps4: MPS4, platform: "web", data_dir: "C:/Strata/data", games_dir: "C:/Strata/data/Games", settings: structuredClone(mset), engine: "C:/Strata/data/engine/KytyPS5-Windows-x64/kyty_emulator.exe", running: mrun, strata_engine: MSTRATA,
         test_build: MTEST ? { repo: "you/strata-builds", build: "12", locked: MTEST === "lock" && !mtester, tester: mtester, engine: "Strata Engine" } : null };
     case "save_settings": mset = structuredClone(a.settings); try { sessionStorage.setItem("strata.mockSettings", JSON.stringify(mset)); } catch { /* storage off */ } mlog("debug", "settings", "saved"); return structuredClone(mset);
     case "system_info": return demoSys;

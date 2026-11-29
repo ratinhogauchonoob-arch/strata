@@ -662,7 +662,8 @@ function renderPane() {
 function renderPaneInner() {
   const pane = $("#pane");
   const sec = SECTIONS.find((s) => s.id === S.section);
-  pane.replaceChildren(...[h("h3", {}, sec.title), sec.lead ? h("p", { class: "lead" }, sec.lead) : null].filter(Boolean));
+  const lead = sec.id === "engine" && S.boot.strata_engine ? "Strata runs games with Strata Engine, which comes inside it. Other open-source engines (GPL-2.0 and GPL-3.0) can be added from their official GitHub releases; if one engine cannot run a game, Strata tries the next." : sec.lead;
+  pane.replaceChildren(...[h("h3", {}, sec.title), lead ? h("p", { class: "lead" }, lead) : null].filter(Boolean));
 
   if (S.perGame && sec.fields) {
     const e = entry(S.perGame);
@@ -933,15 +934,26 @@ const busy = (id) => { const d = S.downloads[id]; return d && d.stage !== "done"
 function paneEngines(pane) {
   if (S.perGame) return paneGameEngine(pane);
   const es = S.settings.engines;
+  const SE = !!S.boot.strata_engine;
   for (const en of S.engines) {
     const dl = S.downloads[en.id];
+    const inside = SE && en.id === "kyty";
+    if (SE && en.id === EXTRAS[0]) {
+      const miss = missingExtras();
+      add(pane, h("h4", { class: "sub" }, "More engines (optional)"),
+        h("div", { class: "field" }, h("div", { class: "name" }, "PS5PCEM, SharpEmu and AnyPS5"),
+          h("div", { class: "help" }, "Not inside Strata (about 500 MB). Get them if Strata Engine can't run a game; Strata then tries them by itself."),
+          h("div", { class: "ctl" }, miss.length
+            ? h("button", { class: "btn small", "data-nav": true, disabled: EXTRAS.some(busy), onclick: () => downloadMany(miss) }, miss.length < EXTRAS.length ? "Get the rest" : "Download all")
+            : h("span", { class: "micro" }, "Ready"))));
+    }
     add(pane, h("div", { class: "field engine-card" },
       h("div", { class: "name" }, en.name, en.platforms.map((p) => h("span", { class: "plat " + p }, p.toUpperCase())),
-        h("span", { class: "chip " + (en.path ? "ok" : "warn"), style: { marginLeft: "8px" } }, h("span", { class: "dot" }), en.path ? "Installed" : "Not installed")),
-      h("div", { class: "help" }, en.summary, en.path ? h("div", { class: "mono", style: { fontSize: "11px", marginTop: "4px", wordBreak: "break-all" } }, en.release || en.path) : null),
+        h("span", { class: "chip " + (en.path ? "ok" : "warn"), style: { marginLeft: "8px" } }, h("span", { class: "dot" }), inside ? "Inside Strata" : en.path ? "Installed" : "Not installed")),
+      h("div", { class: "help" }, inside ? "Our engine, in C++ (a KytyPS5 fork). It comes inside Strata, works without internet and updates by itself." : en.summary, en.path ? h("div", { class: "mono", style: { fontSize: "11px", marginTop: "4px", wordBreak: "break-all" } }, en.release || en.path) : null),
       h("div", { class: "ctl" },
         h("button", { class: "btn small", "data-nav": true, disabled: busy(en.id), onclick: () => downloadEngine(en.id) }, en.path ? "Update" : "Download"),
-        h("button", { class: "btn small", "data-nav": true, onclick: async () => {
+        inside ? null : h("button", { class: "btn small", "data-nav": true, onclick: async () => {
           const p = await invoke("pick_folder");
           if (!p) return;
           es.paths[en.id] = p; await save(true); await loadEngines();
@@ -1183,6 +1195,7 @@ function paneAbout(pane) {
       h("div", { style: { display: "flex", gap: "18px", alignItems: "center" } }, h("span", { html: MARK(), style: { width: "54px", height: "54px", display: "block" } }),
         h("div", {}, h("div", { class: "tier", style: { margin: 0 } }, "Strata"), h("div", { class: "micro" }, `Version ${S.boot.version}${S.boot.channel ? " " + S.boot.channel : ""} · ${S.boot.platform}`))),
       h("ul", { style: { marginTop: "20px" } },
+        S.boot.strata_engine ? h("li", {}, "Strata Engine (GPL-2.0) comes inside Strata: a fork of KytyPS5, its code is in Strata's repository (engine/strata-engine).") : null,
         h("li", {}, `Engines: KytyPS5, SharpEmu, AnyPS5${PS4() ? ", shadPS4" : ""} (GPL-2.0) and PS5PCEM (GPL-3.0) — by their own contributors, downloaded from their official GitHub releases.`),
         h("li", {}, "Strata launcher — GPL-2.0. Fonts: Archivo and IBM Plex Mono (SIL Open Font License)."),
         h("li", {}, "Strata is not affiliated with, endorsed by or connected to any console maker. It ships no games, firmware or keys."),
@@ -1472,6 +1485,14 @@ function renderWizard(force = false) {
       (() => {
         const have = PS5_SET.filter((id) => S.engines.find((e) => e.id === id)?.path);
         const cur = PS5_SET.map((id) => S.downloads[id]).find((d) => d && d.stage !== "done" && d.stage !== "error");
+        if (S.boot.strata_engine && have.includes("kyty")) {
+          const miss = missingExtras();
+          return step(2, true, "PS5 engine",
+            cur ? `${ENGINE_NAME[cur.engine]}: ${cur.stage}${cur.total ? ` · ${Math.round((cur.received / cur.total) * 100)}%` : ""}`
+              : miss.length ? "Strata Engine is inside Strata, ready to play. The other engines (PS5PCEM, SharpEmu, AnyPS5, about 500 MB) are optional."
+              : "Strata Engine, PS5PCEM, SharpEmu and AnyPS5 ready.",
+            miss.length ? h("button", { class: "btn small", "data-nav": true, disabled: !!cur, onclick: () => downloadMany(miss) }, "Get the others") : h("span", { class: "micro" }, "Ready"));
+        }
         return step(2, have.length > 0, "PS5 engines",
           cur ? `${ENGINE_NAME[cur.engine]}: ${cur.stage}${cur.total ? ` · ${Math.round((cur.received / cur.total) * 100)}%` : ""}`
             : have.length ? `${have.map((id) => ENGINE_NAME[id]).join(", ")} ready.${have.length < PS5_SET.length ? " The others can be added later." : ""}`
