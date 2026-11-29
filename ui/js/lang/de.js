@@ -129,7 +129,8 @@ export default {
     // 445 test builds
     "Fehlerbericht für diesen Test-Build senden", "Fehler melden", "Diagnose gespeichert. Zieh die Datei in die GitHub-Seite, die sich gerade geöffnet hat.", "Test-Build", "Dieser Build ist nur für Tester. Gib den Code ein, den du dazu bekommen hast.", "Entsperren", "Dieser Code funktioniert nicht. Frag die Person, die dir den Build geschickt hat.", "Dieser Test-Build braucht einen Tester-Code.",
     // engines inside Strata
-    "Engines automatisch aktualisieren", "Strata bringt seine Engines mit und läuft ohne Internet. Mit Internet holt es beim Start von selbst neuere Engines. Deine Spielstände kommen mit.",
+    "Engines automatisch aktualisieren", "Strata bringt die Strata Engine mit und läuft ohne Internet. Mit Internet holt es beim Start von selbst neuere Versionen deiner Engines. Deine Spielstände kommen mit.",
+    "Nicht jetzt", "Mehr Engines?", "Die Strata Engine steckt in Strata und läuft ohne Internet. Die anderen Engines (PS5PCEM, SharpEmu, AnyPS5, etwa 500 MB) können Spiele starten, die die Strata Engine noch nicht schafft. Jetzt herunterladen?", "Die Strata Engine konnte dieses Spiel nicht starten", "Die anderen Engines (PS5PCEM, SharpEmu, AnyPS5) schaffen es vielleicht. Herunterladen und nochmal versuchen?", "Herunterladen und starten",
   ],
   P: [
     "Bereits installiert: ", "Angewendet: ", "Backup gespeichert: ", "Fehler: ", "Fehlt: ", "Gespielt ", "Lief mit ", "Gespeichert ", "Zuletzt ", "Version ",

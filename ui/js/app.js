@@ -967,7 +967,7 @@ function paneEngines(pane) {
     h("h4", { class: "sub" }, "Automatic engine choice"),
     orderRow("PS5 games", "order_ps5", "ps5"),
     PS4() ? orderRow("PS4 games", "order_ps4", "ps4") : null,
-    field({ key: "engines.auto_update", type: "toggle", label: "Update engines automatically", help: "Strata comes with its engines inside and works without internet. With internet, it gets newer engines by itself when it starts. Your saves come along." }, S.settings),
+    field({ key: "engines.auto_update", type: "toggle", label: "Update engines automatically", help: "Strata comes with Strata Engine inside and works without internet. With internet, it gets newer versions of your engines by itself when it starts. Your saves come along." }, S.settings),
     field({ key: "engines.auto_fallback", type: "toggle", label: "Try the next engine automatically", help: "If an engine closes or crashes right away, Strata starts the next one and writes everything to the log." }, S.settings),
     field({ key: "engines.fail_seconds", type: "number", label: "Counts as failed before", min: 5, max: 120, step: 5, suffix: "s", requires: "engines.auto_fallback", help: "An engine that closes sooner than this is treated as not working for that game." }, S.settings),
     h("div", { class: "field" }, h("div", { class: "name" }, "Engines folder"), h("div", { class: "help" }, "Releases, saves and caches of every engine."),
@@ -1386,7 +1386,26 @@ async function launch(id) {
     const m = String(err).match(/need-engine:(ps4|ps5)/);
     if (m) return needEngine(m[1], id);
     toast(String(err), "err");
+    if (S.games.find((g) => g.id === id)?.platform === "ps5") offerExtras(id);
   }
+}
+// Only Strata Engine comes inside Strata. The other PS5 engines are asked for once, and again when a game
+// does not run, never downloaded without a yes.
+const EXTRAS = PS5_SET.filter((id) => id !== "kyty");
+function missingExtras() { return EXTRAS.filter((id) => !S.engines.find((e) => e.id === id)?.path); }
+async function offerExtras(gameId = null) {
+  const miss = missingExtras();
+  const busy = PS5_SET.some((id) => S.downloads[id] && !["done", "error"].includes(S.downloads[id].stage));
+  if (!S.boot.strata_engine || !miss.length || busy) return false;
+  const ok = gameId
+    ? await ask("Strata Engine could not run this game", "The other engines (PS5PCEM, SharpEmu, AnyPS5) may run it. Download them and try again?", "Download and try", "Not now")
+    : await ask("More engines?", "Strata Engine is inside Strata and runs without internet. The other engines (PS5PCEM, SharpEmu, AnyPS5, about 500 MB) can start games that Strata Engine can't yet. Download them now?", "Download all", "Not now");
+  if (!gameId) { S.settings.engines.extras_asked = true; save(true); }
+  if (!ok) return false;
+  toast("Downloading… you can keep browsing.", "");
+  await downloadMany(miss);
+  if (gameId && missingExtras().length < miss.length && !S.running) launch(gameId);
+  return true;
 }
 async function needEngine(platform, id) {
   const g = S.games.find((x) => x.id === id);
@@ -1483,7 +1502,7 @@ function renderWizard(force = false) {
           h("button", { class: "btn small", "data-nav": true, onclick: async () => { await addFolder(); renderWizard(true); } }, "Add folder")))),
     h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
       h("span", { class: "micro" }, "Only use games you own."),
-      h("button", { class: "btn primary", "data-nav": true, onclick: () => { S.settings.first_run = false; save(true); m.classList.remove("show"); nav.setScope(null); go("home"); } }, "Start"))));
+      h("button", { class: "btn primary", "data-nav": true, onclick: () => { S.settings.first_run = false; S.settings.engines.extras_asked = true; save(true); m.classList.remove("show"); nav.setScope(null); go("home"); } }, "Start"))));
   m.classList.add("show");
   nav.setScope(m.querySelector(".sheet"));
   setTimeout(() => nav.focus(m.querySelector("[data-nav]:not([disabled])"), { silent: true }), 80);
@@ -1572,6 +1591,7 @@ window.addEventListener("unhandledrejection", (e) => log("error", `UI promise re
     if (S.settings.games[x.game_id]) S.settings.games[x.game_id].play_seconds += x.seconds;
     if (S.view === "home") renderHome();
     if (S.view === "dev") renderDev();
+    if (x.failed && S.games.find((g) => g.id === x.game_id)?.platform === "ps5") setTimeout(() => offerExtras(x.game_id), 600);
   });
   listen("engine-download", (p) => {
     S.downloads[p.engine || "kyty"] = p;
@@ -1607,6 +1627,7 @@ window.addEventListener("unhandledrejection", (e) => log("error", `UI promise re
   go("home");
   if (S.boot.test_build?.locked) await askTesterCode();
   if (S.settings.first_run) renderWizard();
+  else if (!S.settings.engines.extras_asked) offerExtras();
   if (S.settings.ui.check_updates) checkUpdate();
 })();
 

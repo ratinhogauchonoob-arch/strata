@@ -129,7 +129,8 @@ export default {
     // 445 test builds
     "Invia una segnalazione di bug per questa build di test", "Segnala un bug", "Diagnostica salvata. Trascina il file nella pagina GitHub che si è appena aperta.", "Build di test", "Questa build è solo per i tester. Scrivi il codice che hai ricevuto con essa.", "Sblocca", "Questo codice non funziona. Controllalo con chi ti ha mandato la build.", "Questa build di test richiede un codice tester.",
     // engines inside Strata
-    "Aggiorna i motori automaticamente", "Strata include i suoi motori e funziona senza internet. Con internet, prende da solo i motori più nuovi all'avvio. I tuoi salvataggi vengono con te.",
+    "Aggiorna i motori automaticamente", "Strata include Strata Engine e funziona senza internet. Con internet, prende da solo le nuove versioni dei tuoi motori all'avvio. I tuoi salvataggi vengono con te.",
+    "Non ora", "Altri motori?", "Strata Engine è dentro Strata e funziona senza internet. Gli altri motori (PS5PCEM, SharpEmu, AnyPS5, circa 500 MB) possono avviare giochi che Strata Engine non avvia ancora. Scaricarli ora?", "Strata Engine non è riuscito ad avviare questo gioco", "Gli altri motori (PS5PCEM, SharpEmu, AnyPS5) potrebbero avviarlo. Scaricarli e riprovare?", "Scarica e prova",
   ],
   P: [
     "Già installato: ", "Applicato: ", "Backup salvato: ", "Errore: ", "Manca: ", "Giocato ", "Avviato con ", "Backup del ", "Ultimo ", "Versione ",

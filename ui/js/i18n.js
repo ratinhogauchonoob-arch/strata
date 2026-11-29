@@ -495,8 +495,14 @@ const T = [
   ["This code does not work. Check it with the person who sent you the build.", "Este código no funciona. Revísalo con quien te mandó la build.", "Este código não funciona. Confira com quem te mandou a build."],
   ["This test build needs a tester code.", "Esta build de prueba necesita un código de tester.", "Esta build de teste precisa de um código de tester."],
   // ── engines inside Strata ──
-  ["Update engines automatically", "Actualizar motores automáticamente", "Actualizar motores automaticamente"],
-  ["Strata comes with its engines inside and works without internet. With internet, it gets newer engines by itself when it starts. Your saves come along.", "Strata trae sus motores incluidos y funciona sin internet. Con internet, descarga solo los motores más nuevos al iniciar. Tus partidas guardadas se mantienen.", "O Strata já vem com os motores dentro e funciona sem internet. Com internet, ele pega sozinho os motores mais novos ao abrir. Seus saves vão junto."],
+  ["Update engines automatically", "Actualizar motores automáticamente", "Atualizar motores automaticamente"],
+  ["Strata comes with Strata Engine inside and works without internet. With internet, it gets newer versions of your engines by itself when it starts. Your saves come along.", "Strata trae Strata Engine incluido y funciona sin internet. Con internet, descarga solo las versiones nuevas de tus motores al iniciar. Tus partidas guardadas se mantienen.", "O Strata já vem com o Strata Engine dentro e funciona sem internet. Com internet, ele pega sozinho as versões novas dos seus motores ao abrir. Seus saves vão junto."],
+  ["Not now", "Ahora no", "Agora não"],
+  ["More engines?", "¿Más motores?", "Mais motores?"],
+  ["Strata Engine is inside Strata and runs without internet. The other engines (PS5PCEM, SharpEmu, AnyPS5, about 500 MB) can start games that Strata Engine can't yet. Download them now?", "Strata Engine viene dentro de Strata y funciona sin internet. Los otros motores (PS5PCEM, SharpEmu, AnyPS5, unos 500 MB) pueden abrir juegos que Strata Engine aún no puede. ¿Descargarlos ahora?", "O Strata Engine vem dentro do Strata e funciona sem internet. Os outros motores (PS5PCEM, SharpEmu, AnyPS5, uns 500 MB) podem abrir jogos que o Strata Engine ainda não abre. Baixar agora?"],
+  ["Strata Engine could not run this game", "Strata Engine no pudo ejecutar este juego", "O Strata Engine não conseguiu rodar este jogo"],
+  ["The other engines (PS5PCEM, SharpEmu, AnyPS5) may run it. Download them and try again?", "Los otros motores (PS5PCEM, SharpEmu, AnyPS5) quizá lo ejecuten. ¿Descargarlos y probar de nuevo?", "Os outros motores (PS5PCEM, SharpEmu, AnyPS5) podem rodar ele. Baixar e tentar de novo?"],
+  ["Download and try", "Descargar y probar", "Baixar e tentar"],
 ];
 
 

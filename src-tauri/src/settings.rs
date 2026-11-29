@@ -202,6 +202,8 @@ pub struct EngineSettings {
     pub skip_ps4: bool,
     /// With internet, look for newer engines at start and switch to them by itself.
     pub auto_update: bool,
+    /// Strata asked once whether to download the engines that are not inside it.
+    pub extras_asked: bool,
 }
 
 impl Default for EngineSettings {
@@ -214,6 +216,7 @@ impl Default for EngineSettings {
             paths: BTreeMap::new(),
             skip_ps4: false,
             auto_update: true,
+            extras_asked: false,
         }
     }
 }

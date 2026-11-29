@@ -69,7 +69,7 @@ impl AppState {
     }
 }
 
-/// With internet: for every engine, if its newest release is not the one Strata uses, download it
+/// With internet: for every installed engine, if its newest release is not the one Strata uses, download it
 /// into the data folder (newer than the copy inside Strata, so it wins). Silent: no internet or any
 /// error just keeps the engine Strata already has. Runs once per start, in the background.
 fn update_engines(app: AppHandle, data: PathBuf, s: Settings) {
@@ -80,6 +80,10 @@ fn update_engines(app: AppHandle, data: PathBuf, s: Settings) {
                 continue;
             }
             let current = engines::find(def, "", &data);
+            // Only Strata Engine comes inside Strata; the others update once the user has them.
+            if current.is_none() && def.kind != engines::Kind::Kyty {
+                continue;
+            }
             let current_name = current.as_ref().and_then(|p| engines::release_folder(def, &data, p));
             let latest = match download::latest_folder(def) {
                 Ok(n) => n,
@@ -685,6 +689,8 @@ struct GameExit {
     code: Option<i32>,
     seconds: u64,
     message: String,
+    /// No engine ran the game (the user did not stop it): the UI may offer the engines not installed.
+    failed: bool,
 }
 
 #[derive(Clone, Serialize)]
@@ -1062,7 +1068,7 @@ fn on_engine_exit(app: AppHandle, a: Attempt, x: engine::ExitInfo) {
     } else {
         discord::clear();
     }
-    let _ = app.emit("game-exit", GameExit { game_id: x.game_id, code: x.code, seconds: x.seconds, message });
+    let _ = app.emit("game-exit", GameExit { game_id: x.game_id, code: x.code, seconds: x.seconds, message, failed: failed && !x.stopped });
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
         let _ = w.set_focus();

@@ -1,4 +1,5 @@
-# Puts every engine inside Strata, so it works without internet.
+# Puts the engine inside Strata, so it works without internet. Only Strata Engine by default; with -All
+# also PS5PCEM, SharpEmu and AnyPS5 (otherwise Strata offers to download those itself).
 # The folder it fills has the same layout as Strata's data folder:
 #   engine\strata\StrataEngine-…      Strata Engine (our KytyPS5 fork, releases engine-… of -Repo)
 #   engine\KytyPS5-…                  official KytyPS5 (only when there is no Strata Engine)
@@ -10,6 +11,7 @@ param(
     [string]$Out = "bundle",
     [string]$Repo = "",       # repo with Strata Engine releases (engine-…); empty = official KytyPS5
     [string]$EngineTag = "",  # which engine-… release; empty = newest
+    [switch]$All,             # also PS5PCEM, SharpEmu and AnyPS5
     [switch]$DryRun           # only show what it would download
 )
 $ErrorActionPreference = "Stop"
@@ -75,6 +77,7 @@ if ($Repo) {
     $sources.Add("KytyPS5         $tag   GPL-2.0   https://github.com/KytyPS5/KytyPS5/tree/$tag")
 }
 
+if ($All) {
 # 2. Engines that come as one zip.
 foreach ($e in @(@('ps5pcem', 'iStark/PS5PCEM', 'GPL-3.0'), @('sharpemu', 'sharpemu/sharpemu', 'GPL-2.0'))) {
     $id, $r, $lic = $e
@@ -96,6 +99,7 @@ if (-not $DryRun) { Move-Item $exe "$dest/relinker.exe" -Force }
 $libs = @($rel.assets.name | Where-Object { $_ -like 'prx-windows-*.zip' -and $_ -notlike '*unpatched*' })[0]
 Expand-To (Save-Asset "boykopovar/AnyPS5" $tag $libs) $dest
 $sources.Add("anyps5          $tag   GPL-2.0   https://github.com/boykopovar/AnyPS5/tree/$tag")
+}
 
 # 4. Where each engine's source code is (their licenses are inside each engine folder).
 @("Engines inside this copy of Strata. Each one is open source; its code is at the link.", "") + $sources |
