@@ -2,20 +2,23 @@
 # Rode pelo testers.bat. Precisa do GitHub CLI logado (o compilar_na_nuvem.bat ja faz isso).
 #
 # Como funciona:
-#  - Uma chave secreta fica so no seu PC (%USERPROFILE%\Strata-testers\chave.txt) e no secret
+#  - Uma chave secreta fica so no seu PC (%USERPROFILE%\Strata-testers\key.txt) e no secret
 #    STRATA_TESTER_KEY do strata-builds. As builds feitas la so abrem com um codigo de tester.
 #  - Cada mano ganha um codigo STRATA-NOME-XXXXXXXX. Codigo novo NAO precisa de build nova.
 #  - Remover um mano poe o nome dele em STRATA_TESTER_REVOKED: vale a partir da proxima build.
 #  - Sem servidor: o Strata confere o codigo sozinho, offline.
-#  - Os codigos ficam em %USERPROFILE%\Strata-testers\manos.txt, FORA da pasta do Strata,
+#  - Os codigos ficam em %USERPROFILE%\Strata-testers\testers.txt, FORA da pasta do Strata,
 #    entao nunca vao para o GitHub.
 
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $dir = Join-Path $env:USERPROFILE "Strata-testers"
-$keyFile = Join-Path $dir "chave.txt"
-$listFile = Join-Path $dir "manos.txt"
+$keyFile = Join-Path $dir "key.txt"
+$listFile = Join-Path $dir "testers.txt"
 New-Item -ItemType Directory -Force $dir | Out-Null
+# Nomes antigos (chave.txt / manos.txt) passam para os novos.
+if ((Test-Path (Join-Path $dir "chave.txt")) -and -not (Test-Path $keyFile)) { Rename-Item (Join-Path $dir "chave.txt") "key.txt" }
+if ((Test-Path (Join-Path $dir "manos.txt")) -and -not (Test-Path $listFile)) { Rename-Item (Join-Path $dir "manos.txt") "testers.txt" }
 
 # Mesma conta que src-tauri/src/testers.rs (HMAC-SHA256, 40 bits, base32 sem I/L/O/U).
 function Get-Sig([string]$key, [string]$name) {
