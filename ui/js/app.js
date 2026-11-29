@@ -178,9 +178,12 @@ function askTesterCode() {
 const CONSOLE_LANG = { en: 1, es: 20, pt: 17, de: 4, fr: 2, it: 5, ru: 8 };
 
 /** New interface language: the console language follows, then Strata restarts (boot animation) in it. */
-async function switchLanguage(setting) {
+// Console languages that have a matching interface language (both variants of English, Spanish…).
+const CONSOLE_TO_UI = { 1: "en", 18: "en", 2: "fr", 22: "fr", 3: "es", 20: "es", 4: "de", 5: "it", 7: "pt", 17: "pt", 8: "ru" };
+const UI_NAME = { en: "English", es: "Español", pt: "Português", de: "Deutsch", fr: "Français", it: "Italiano", ru: "Русский" };
+async function switchLanguage(setting, keepConsole = false) {
   const id = CONSOLE_LANG[i18n.resolve(setting)];
-  if (id != null) S.settings.emu.console_language = id;
+  if (id != null && !keepConsole) S.settings.emu.console_language = id;
   await save(true);
   document.body.classList.add("rebooting");
   setTimeout(() => location.reload(), S.settings.ui.reduce_motion ? 0 : 280);
@@ -721,6 +724,16 @@ function field(f, target, locked) {
     if (f.key.startsWith("ui.")) applyTheme();
     if (f.key === "dev.enabled") renderTop();
     if (f.key === "ui.language") { switchLanguage(v); return; }
+    if (f.key === "emu.console_language" && !S.perGame) {
+      // The console language changed: offer the same language for Strata itself (it restarts).
+      const ui = CONSOLE_TO_UI[Number(v)];
+      if (ui && ui !== i18n.resolve(S.settings.ui.language)) {
+        save();
+        ask("Change Strata's language too?", "Strata restarts in the same language as the console, so the interface matches the games.", UI_NAME[ui], "Not now")
+          .then((ok) => { if (ok) { S.settings.ui.language = ui; switchLanguage(ui, true); } });
+        return;
+      }
+    }
     save();
     if (S.perGame || SECTIONS.find((s) => s.id === S.section)?.fields?.some((x) => x.requires === f.key)) renderPane();
   };

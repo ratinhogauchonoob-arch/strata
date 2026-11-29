@@ -133,6 +133,7 @@ export default {
     "Non ora", "Altri motori?", "Strata Engine è dentro Strata e funziona senza internet. Gli altri motori (PS5PCEM, SharpEmu, AnyPS5, circa 500 MB) possono avviare giochi che Strata Engine non avvia ancora. Scaricarli ora?", "Strata Engine non è riuscito ad avviare questo gioco", "Gli altri motori (PS5PCEM, SharpEmu, AnyPS5) potrebbero avviarlo. Scaricarli e riprovare?", "Scarica e prova",
     "Altri motori (facoltativi)", "Non inclusi in Strata (circa 500 MB). Scaricali se Strata Engine non avvia un gioco; Strata li prova da solo.", "In Strata", "Il nostro motore, in C++ (un fork di KytyPS5). È dentro Strata, funziona senza internet e si aggiorna da solo.", "Motore PS5", "Strata Engine è dentro Strata, pronto per giocare. Gli altri motori (PS5PCEM, SharpEmu, AnyPS5, circa 500 MB) sono facoltativi.", "Strata Engine, PS5PCEM, SharpEmu e AnyPS5 pronti.", "Scarica gli altri", "Strata Engine (GPL-2.0) è dentro Strata: un fork di KytyPS5, il suo codice è nel repository di Strata (engine/strata-engine).",
     "Strata avvia i giochi con Strata Engine, che è incluso. Altri motori open source (GPL-2.0 e GPL-3.0) si possono aggiungere dalle loro release ufficiali su GitHub; se un motore non avvia un gioco, Strata prova il successivo.",
+    "Cambiare anche la lingua di Strata?", "Strata si riavvia nella lingua della console, così l'interfaccia è uguale ai giochi.",
   ],
   P: [
     "Già installato: ", "Applicato: ", "Backup salvato: ", "Errore: ", "Manca: ", "Giocato ", "Avviato con ", "Backup del ", "Ultimo ", "Versione ",

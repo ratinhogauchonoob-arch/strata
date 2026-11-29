@@ -513,6 +513,8 @@ const T = [
   ["Get the others", "Descargar los otros", "Baixar os outros"],
   ["Strata Engine (GPL-2.0) comes inside Strata: a fork of KytyPS5, its code is in Strata's repository (engine/strata-engine).", "Strata Engine (GPL-2.0) viene dentro de Strata: es un fork de KytyPS5 y su código está en el repositorio de Strata (engine/strata-engine).", "O Strata Engine (GPL-2.0) vem dentro do Strata: é um fork do KytyPS5 e o código está no repositório do Strata (engine/strata-engine)."],
   ["Strata runs games with Strata Engine, which comes inside it. Other open-source engines (GPL-2.0 and GPL-3.0) can be added from their official GitHub releases; if one engine cannot run a game, Strata tries the next.", "Strata abre los juegos con Strata Engine, que viene incluido. Se pueden añadir otros motores de código abierto (GPL-2.0 y GPL-3.0) desde sus versiones oficiales en GitHub; si un motor no puede ejecutar un juego, Strata prueba el siguiente.", "O Strata roda os jogos com o Strata Engine, que vem dentro dele. Outros motores de código aberto (GPL-2.0 e GPL-3.0) podem ser adicionados das versões oficiais no GitHub; se um motor não rodar um jogo, o Strata tenta o próximo."],
+  ["Change Strata's language too?", "¿Cambiar también el idioma de Strata?", "Mudar o idioma do Strata também?"],
+  ["Strata restarts in the same language as the console, so the interface matches the games.", "Strata se reinicia en el mismo idioma que la consola, así la interfaz coincide con los juegos.", "O Strata reinicia no mesmo idioma do console, assim a interface fica igual aos jogos."],
 ];
 
 
