@@ -10,6 +10,7 @@
 - **Why an engine stopped** also reads PS5PCEM's messages, and the functions it is missing go into the smart engine choice like the other engines' do.
 - If an engine starts without a game window (for example PS5PCEM when Vulkan is not available), Strata closes it and tries the next engine instead of leaving an invisible game running.
 - Engine descriptions in Settings → Engines are translated to Spanish and Portuguese, and so is the "closed after N s (reason) — trying …" message.
+- Spanish now uses the Latin American words for controllers and the mouse (*control*, *mouse* instead of *mando*, *ratón*), and "Okay" reads *Listo*.
 
 ## 0.10.1 Beta — 2026-11-25
 - **Español y Português:** the interface speaks Spanish and Portuguese (Settings → Appearance → Language; Automatic follows Windows).
