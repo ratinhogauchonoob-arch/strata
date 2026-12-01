@@ -13,3 +13,7 @@ bundle/*/*
 logs-games-motors/*
 !logs-games-motors/README.md
 report.html
+
+# Maintainer's local helpers (kept on the PC, not in the repo)
+*.bat
+LEIA-ME.txt
