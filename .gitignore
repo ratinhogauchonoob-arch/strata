@@ -6,3 +6,7 @@ data/
 Strata-pronto/
 __pycache__/
 *.pyc
+
+# Maintainer's local helpers (kept on the PC, not in the repo)
+*.bat
+LEIA-ME.txt
