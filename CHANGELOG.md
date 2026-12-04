@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.2 Beta — unreleased
+## 0.10.2 Beta — 2026-12-04
 - **New interface languages: Deutsch, Français, Italiano and Русский.** Settings → Appearance → Language, or Automatic picks them from the Windows language. Engines and games keep their own language.
 - **Changing the interface language restarts Strata** (with the boot animation) straight into the new language, and the **console language follows it**, so games open in the same language (Русский → Russian, Português → Portuguese (Brazil), Español → Spanish (Latin America)…). It can still be changed by hand in Settings → System.
 - **Strata Engine inside, works without internet.** Strata now comes with **Strata Engine** (our KytyPS5 fork, in `engine/strata-engine`) inside the zip and installer, so no download is needed to play. The other engines (PS5PCEM, SharpEmu, AnyPS5, about 500 MB) are not inside: Strata asks once whether to download them, and again when Strata Engine can't run a game.
@@ -16,6 +16,7 @@
 - **Why an engine stopped** also reads PS5PCEM's messages, and the functions it is missing go into the smart engine choice like the other engines' do.
 - If an engine starts without a game window (for example PS5PCEM when Vulkan is not available), Strata closes it and tries the next engine instead of leaving an invisible game running.
 - Engine descriptions in Settings → Engines are translated to Spanish and Portuguese, and so is the "closed after N s (reason) — trying …" message.
+- The console language now matches the interface language on first start even when an earlier run left a mark in the browser storage (the mark now lives in the settings file, next to the portable data).
 - Spanish now uses the Latin American words for controllers and the mouse (*control*, *mouse* instead of *mando*, *ratón*), and "Okay" reads *Listo*.
 
 ## 0.10.1 Beta — 2026-11-25

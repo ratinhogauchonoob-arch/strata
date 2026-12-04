@@ -1611,15 +1611,16 @@ window.addEventListener("unhandledrejection", (e) => log("error", `UI promise re
   // start after this update), so a Portuguese, Spanish… Strata opens games in the same language. A language
   // the user picked by hand (anything but the default) is kept.
   {
-    let synced = false;
-    try { synced = localStorage.getItem("strata.consoleLangSynced") === "1"; } catch { /* storage off */ }
     const id = CONSOLE_LANG[i18n.resolve(S.settings.ui.language)];
-    if (!synced && id != null && S.settings.emu.console_language === 1 && id !== 1) {
-      S.settings.emu.console_language = id;
+    if (!S.settings.ui.console_lang_synced) {
+      // first start (the flag lives in the settings file, next to the portable data)
+      if (id != null && S.settings.emu.console_language === 1 && id !== 1) {
+        S.settings.emu.console_language = id;
+        log("info", `Console language set to match the interface (${i18n.resolve(S.settings.ui.language)}).`);
+      }
+      S.settings.ui.console_lang_synced = true;
       save(true);
-      log("info", `Console language set to match the interface (${i18n.resolve(S.settings.ui.language)}).`);
     }
-    try { localStorage.setItem("strata.consoleLangSynced", "1"); } catch { /* storage off */ }
   }
   applyTheme();
   const u = S.settings.ui;

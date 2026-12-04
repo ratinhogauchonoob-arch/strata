@@ -152,7 +152,7 @@ async function mock(cmd, a) {
   }
   switch (cmd) {
     case "bootstrap":
-      return { app: "Strata", version: "0.10.1", channel: "beta", ps4: MPS4, platform: "web", data_dir: "C:/Strata/data", games_dir: "C:/Strata/data/Games", settings: structuredClone(mset), engine: "C:/Strata/data/engine/KytyPS5-Windows-x64/kyty_emulator.exe", running: mrun, strata_engine: MSTRATA,
+      return { app: "Strata", version: "0.10.2", channel: "beta", ps4: MPS4, platform: "web", data_dir: "C:/Strata/data", games_dir: "C:/Strata/data/Games", settings: structuredClone(mset), engine: "C:/Strata/data/engine/KytyPS5-Windows-x64/kyty_emulator.exe", running: mrun, strata_engine: MSTRATA,
         test_build: MTEST ? { repo: "you/strata-builds", build: "12", locked: MTEST === "lock" && !mtester, tester: mtester, engine: "Strata Engine" } : null };
     case "save_settings": mset = structuredClone(a.settings); try { sessionStorage.setItem("strata.mockSettings", JSON.stringify(mset)); } catch { /* storage off */ } mlog("debug", "settings", "saved"); return structuredClone(mset);
     case "system_info": return demoSys;
@@ -223,7 +223,7 @@ async function mock(cmd, a) {
     case "library_states": return Object.fromEntries(demoGames.map((g, i) => [g.id, i === 1 ? { state: "worked", engine: "kyty" } : i === 3 ? { state: "failed", engine: "" } : { state: "untested", engine: "" }]));
     case "stats": return { games: 7, total_seconds: 98000, launches: 21, worked: 1, failed: 1, untested: 5, top: demoGames.slice(0, 5).map((g, i) => ({ id: g.id, title: g.title, seconds: (5 - i) * 9000, launches: 5 - i })), engines: { kyty: [6, 4], sharpemu: [3, 1] }, made_with: { "Unreal Engine": 3, Unity: 2 } };
     case "discord_available": return false;
-    case "check_update": return { available: true, current: "0.10.1", latest: "v0.10.2-beta", url: "https://github.com/ratinhogauchonoob-arch/strata/releases", prerelease: true };
+    case "check_update": return { available: true, current: "0.10.2", latest: "v0.10.3-beta", url: "https://github.com/ratinhogauchonoob-arch/strata/releases", prerelease: true };
     case "backup_list": return mBackups;
     case "backup_create": {
       const g = demoGames.find((x) => x.id === a.gameId);

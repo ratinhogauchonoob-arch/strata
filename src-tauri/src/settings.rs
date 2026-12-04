@@ -141,6 +141,8 @@ pub struct UiSettings {
     /// "duo" (accent 1 + 2), "spectrum" (all six), "off"
     pub boot_style: String,
     pub reduce_motion: bool,
+    /// The console language was matched to the interface on first start.
+    pub console_lang_synced: bool,
     pub clock_24h: bool,
     pub ui_sounds: bool,
     /// Big text, full screen, controller-first ("TV mode").
@@ -158,6 +160,7 @@ impl Default for UiSettings {
             accent2: "cobalt".into(),
             boot_style: "duo".into(),
             reduce_motion: false,
+            console_lang_synced: false,
             clock_24h: true,
             ui_sounds: true,
             tv_mode: false,
